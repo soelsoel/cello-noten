@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noten leren voor cello en altviool</title>
+<meta name="claude:search" content="Oefenapp om noten te leren voor cello en altviool: noten lezen in bas- en altsleutel, benoemen en vinden op de hals met vingerzetting, in een of meer posities, met grote greep (cello) of vingerpatronen en verlengde 4 (altviool). Notenbalk boven een getekende hals met genummerde bolletjes; flashcard-quiz met score, verkenmodus met geluid, en een tikbare kwintencirkel met toonladders.">
+<meta name="theme-color" content="#6e2615">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rustig oefenmaatje, helder en bemoedigend
+   IDEA: een lesboekpagina naast de echte hals van de cello
+   PICTURE: notenbalk met bassleutel + ebbenhouten hals met snaren en vingerstippen
+   COLOUR and TYPE: vernisrood als veld, wit papier, ebben hals, groen/rood voor feedback; Figtree
+   LAYOUT: balk + antwoorden boven, hals eronder; naast elkaar vanaf 820px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100e);--ink:light-dark(#1f1512,#f2ebe6);--mut:light-dark(#6d5d56,#b6a69e);--band:light-dark(#6e2615,#3d140b);--bink:#fff4ec;--card:light-dark(#f6f1ee,#211a17);--line:light-dark(#d8ccc6,#3d322c);--paper:light-dark(#ffffff,#1a1412);--acc:light-dark(#6e2615,#ee9a77);--ok:#1f8a5b;--bad:#c62f26;--ext:#d98a2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--band);color:var(--bink);padding:18px max(4vw,14px) 0}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.05;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h1 small{display:block;font-size:15px;font-weight:400;opacity:.8;margin-top:6px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;border:0;background:transparent;color:var(--bink);font:600 15px Figtree,sans-serif;padding:12px 14px;border-radius:12px 12px 0 0;min-height:44px;opacity:.8;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1}
+.wrap{display:grid;gap:16px;padding:16px max(4vw,14px);max-width:1100px;margin:0 auto}
+@media(min-width:820px){.wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border-radius:18px;padding:14px}
+#staff{width:100%;height:auto;display:block;background:var(--paper);border-radius:12px;max-height:240px}
+#board{width:100%;max-width:380px;height:auto;display:block;margin:0 auto;touch-action:manipulation}
+.sl{stroke:var(--ink);stroke-width:1.3}.clef{fill:none;stroke:var(--ink);stroke-width:4.5;stroke-linecap:round}.cf{fill:var(--ink)}
+.nt{fill:var(--ink);stroke:var(--ink)}.nt.ok{fill:var(--ok);stroke:var(--ok)}.nt.bad{fill:var(--bad);stroke:var(--bad)}
+.nt line{stroke-width:1.6}.nt text{stroke:none;font:26px serif}
+.vraag{font-weight:600;font-size:19px;margin:12px 2px 8px;min-height:28px}
+.rij{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btn{flex:1 1 0;min-width:44px;min-height:48px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:600 18px Figtree,sans-serif;border-radius:12px;cursor:pointer;padding:6px 8px}
+.btn:focus-visible,nav button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.btn.hoofd{background:var(--band);border-color:var(--band);color:var(--bink)}
+.btn.acc{flex:0 0 56px;font-size:22px}
+.fb{min-height:24px;margin:6px 2px;font-size:16px}.fb b.ok{color:var(--ok)}.fb b.bad{color:var(--bad)}
+.legend{font-size:14px;color:var(--mut);text-align:center;margin:8px 0 0}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin:0 4px 0 10px}
+.score{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--mut);margin:6px 2px 0}.score b{color:var(--ink)}
+.onder{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px) 32px}
+details{background:var(--card);border-radius:18px;padding:4px 14px}
+summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;margin-bottom:4px}
+label{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-right:16px}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--acc)}
+select{font:16px Figtree,sans-serif;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.klein{font-size:14px;color:var(--mut)}
+#cirkel{width:100%;max-width:340px;display:block;margin:0 auto 12px;touch-action:manipulation}
+#cirkel path{stroke:var(--line);stroke-width:1.5;cursor:pointer}#cirkel text{pointer-events:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.seg .btn{flex:1 1 auto;font-size:15px;min-height:44px;padding:6px 10px}#cirkel[hidden]{display:none}
+.sig{font:24px serif;fill:var(--ink)}@font-face{font-family:Sleutels;src:url(data:font/ttf;base64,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) format('truetype')}
+.vsl{font:62px Sleutels,serif;fill:var(--ink)}
+.instr{margin:0 0 10px;max-width:420px}.instr .btn{background:transparent;color:var(--bink);border-color:rgba(255,255,255,.35);min-height:40px;font-size:15px}.instr .btn[aria-pressed=true]{background:var(--bink);color:var(--band);border-color:var(--bink)}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.6);opacity:0}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="titel">Noten leren voor cello en altviool<small id="sub"></small></h1>
+  <div class="seg instr" id="instr" role="group" aria-label="Instrument"><button class="btn" data-i="cello">Cello</button><button class="btn" data-i="altviool">Altviool</button></div>
+  <nav id="tabs">
+    <button data-m="benoemen">Noten benoemen</button>
+    <button data-m="plek" id="tabplek">Waar op de cello?</button>
+    <button data-m="greep">Greep → noot</button>
+    <button data-m="verkennen">Verkennen</button>
+    <button data-m="toonladders">Toonladders</button>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="card">
+    <div id="tlkop"></div>
+    <svg id="cirkel" viewBox="0 0 300 300" role="img" aria-label="Kwintencirkel" hidden></svg>
+    <svg id="staff" viewBox="0 0 300 170" role="img" aria-label="Notenbalk met bassleutel"></svg>
+    <div id="vraag" class="vraag"></div>
+    <div id="antw"></div>
+    <div id="fb" class="fb" aria-live="polite"></div>
+    <div id="score" class="score"></div>
+  </section>
+  <section class="card">
+    <div id="posbalk"></div>
+    <svg id="board" viewBox="0 0 320 326" role="img" aria-label="Cellohals met de snaren C, G, D en A"></svg>
+    <p class="legend" id="legend"></p>
+    <p class="klein" id="greepinfo" style="text-align:center;margin:6px 0 0"></p>
+  </section>
+</main>
+<section class="onder">
+  <details id="inst">
+    <summary>Instellingen</summary>
+    <fieldset id="posities"><legend>Posities (je kunt er meer kiezen)</legend></fieldset>
+    <fieldset id="snaren"><legend>Snaren</legend></fieldset>
+    <fieldset id="voort"><legend>Voortekens</legend>
+      <label><input type="radio" name="voort" value="geen">alleen stamtonen</label>
+      <label><input type="radio" name="voort" value="kruis">kruizen (♯)</label>
+      <label><input type="radio" name="voort" value="mol">mollen (♭)</label>
+      <label><input type="radio" name="voort" value="beide">beide</label>
+    </fieldset>
+    <fieldset id="grepen"></fieldset>
+    <fieldset><legend>Overig</legend>
+      <label><input type="checkbox" id="geluid">geluid</label>
+      <label><input type="checkbox" id="auto">na een goed antwoord automatisch door</label>
+    </fieldset>
+    <p id="zwak" class="klein"></p>
+    <p><button class="btn" id="reset" style="flex:none;font-size:15px;padding:8px 14px">Statistiek wissen</button></p>
+  </details>
+</section>
+<script>
+{
+/* ---------- Muziekmodel (uitbreidbaar: posities, sleutels, toonsoorten) ---------- */
+const LET=['C','D','E','F','G','A','B'],PCS=[0,2,4,5,7,9,11];
+// Instrumenten: snaren (midi), sleutel, posities en handgrepen/vingerpatronen.
+// Een greep = per vinger het aantal halve tonen boven de losse snaar; een positie verschuift die.
+const CEL_POS=[['p05','Halve positie',1],['p1','Eerste positie',2],['p2','Tweede positie',3],['p25','Tweeënhalve positie',4],['p3','Derde positie',5],['p35','Derdehalve positie',6],['p4','Vierde positie',7]];
+const celPos=([id,naam,b])=>({id,naam,b,grepen:[
+  {id:'normaal',vingers:[[1,b],[2,b+1],[3,b+2],[4,b+3]]},
+  ...(b>1?[{id:'achteruit',vingers:[[1,b-1],[2,b+1],[3,b+2],[4,b+3]]}]:[]),
+  {id:'vooruit',vingers:[[1,b],[2,b+2],[3,b+3],[4,b+4]]}]});
+// Viool/altviool: vingerpatronen in de eerste positie (0-1-23-4 is het basispatroon); hogere posities schuiven alles op.
+const VPAT=[['normaal',[2,4,5,7]],['laag2',[2,3,5,7]],['laag1',[1,3,5,7]],['hoog3',[2,4,6,7]]];
+const VL_POS=[['p05','Halve positie',-1],['p1','Eerste positie',0],['p2','Tweede positie',2],['p3','Derde positie',3],['p4','Vierde positie',5],['p5','Vijfde positie',7]];
+const vlPos=([id,naam,d])=>({id,naam,b:2+d,grepen:VPAT.map(([gid,o])=>({id:gid,vingers:o.map((x,i)=>[i+1,x+d])})).filter(g=>g.vingers.every(v=>v[1]>=1))});
+const VL_GN={normaal:'basispatroon 0-1-23-4 (hoge 2)',laag2:'lage 2 (0-12-3-4)',laag1:'lage 1 (01-2-3-4)',hoog3:'hoge 3 (0-1-2-34)'};
+// Altviool: basisgreep per snaar = de stamtonen (C-majeur), plus verlengde 4 (een halve toon boven de gewone 4).
+const VA_PAT=[['hoog2',[2,4,5,7]],['laag2',[2,3,5,7]],['laag1',[1,3,5,7]],['hoog3',[2,4,6,7]]];
+const VA_STR=[{id:'C',midi:48,w:2.8},{id:'G',midi:55,w:2.3},{id:'D',midi:62,w:1.8},{id:'A',midi:69,w:1.4}];
+const isStam=m=>[0,2,4,5,7,9,11].includes(((m%12)+12)%12);
+const vaPos=([id,naam,d])=>{const grepen=[...VA_PAT.map(([gid,o])=>({id:gid,vingers:o.map((x,i)=>[i+1,x+d])})),{id:'lang4',vingers:[[4,8+d]]}].filter(g=>g.vingers.every(v=>v[1]>=1));
+  const basis={};for(const st of VA_STR){const g=VA_PAT.find(([gid,o])=>grepen.some(x=>x.id===gid)&&o.every(x=>isStam(st.midi+x+d)));basis[st.id]=g?g[0]:grepen[0].id}
+  return{id,naam,b:2+d,grepen,basis}};
+const VA_GN={normaal:'basisgreep (C-majeur)',hoog2:'hoge 2 (0-1-23-4)',laag2:'lage 2 (0-12-3-4)',laag1:'lage 1 (01-2-3-4)',hoog3:'hoge 3 (0-1-2-34)',lang4:'verlengde 4'};
+const VA_UIT={hoog2:'hoge 2 (0-1-23-4)',laag2:'lage 2 (0-12-3-4)',laag1:'lage 1 (01-2-3-4)',hoog3:'hoge 3 (0-1-2-34)',lang4:'verlengde 4 (halve toon boven de 4)'};
+const VL_UIT={laag2:'lage 2 (0-12-3-4)',laag1:'lage 1 (01-2-3-4)',hoog3:'hoge 3 (0-1-2-34)'};
+const INSTR={
+  cello:{id:'cello',naam:'Cello',clef:'bas',strings:[{id:'C',midi:36,w:3.4},{id:'G',midi:43,w:2.7},{id:'D',midi:50,w:2.1},{id:'A',midi:57,w:1.6}],pos:CEL_POS.map(celPos),
+    GN:{normaal:'normale greep',achteruit:'grote greep achteruit',vooruit:'grote greep vooruit'},grepTitel:'Grote greep',grepKort:'grote greep',
+    grepUitleg:{achteruit:'achteruit (1e vinger een halve toon terug)',vooruit:'vooruit (2, 3, 4 een halve toon verder)'}},
+  altviool:{id:'altviool',naam:'Altviool',clef:'alt',strings:VA_STR,pos:VL_POS.map(vaPos),
+    GN:VA_GN,grepTitel:'Vingerpatronen',grepKort:'buiten de basisgreep',grepUitleg:VA_UIT}};
+// Sleutels: lijn onderaan de balk als stap (octaaf*7+letter); kruis-/molposities van de voortekening.
+const CLEFS={
+  bas:{id:'bas',naam:'Bassleutel',glyph:'\u{1D122}',gy:115,fs:62,onder:2*7+4,kruis:[24,21,25,22,19,23,20],mol:[20,23,19,22,18,21,17]},
+  alt:{id:'alt',naam:'Altsleutel',glyph:'\u{1D121}',gy:116,fs:55,onder:3*7+3,kruis:[31,28,32,29,26,30,27],mol:[27,30,26,29,25,28,24]},
+  viool:{id:'viool',naam:'Vioolsleutel',glyph:'\u{1D11E}',gy:121,fs:62,onder:4*7+2,kruis:[38,35,39,36,33,37,34],mol:[34,37,33,36,32,35,31]}};
+let I,STRINGS,POSITIONS,P1,GN,CL,BX;
+function zetInstrument(id){I=INSTR[id]||INSTR.cello;STRINGS=I.strings;POSITIONS=I.pos;P1=POSITIONS.find(p=>p.id==='p1');GN=I.GN;CL=CLEFS[I.clef];
+  BX={};STRINGS.forEach((s,i)=>BX[s.id]=70+i*60)}
+zetInstrument('cello');
+const KRUIS_L=[3,0,4,1,5,2,6],MOL_L=[6,2,5,1,4,0,3];
+const SOORTEN={maj:{naam:'majeur',iv:[0,2,4,5,7,9,11]},nat:{naam:'mineur (natuurlijk)',iv:[0,2,3,5,7,8,10]},harm:{naam:'mineur (harmonisch)',iv:[0,2,3,5,7,8,11]},mel:{naam:'mineur (melodisch, omhoog)',iv:[0,2,3,5,7,9,11]}};
+const OCT={2:'groot octaaf',3:'klein octaaf',4:'eengestreept octaaf',5:'tweegestreept octaaf',6:'driegestreept octaaf'};
+
+const DEF={per:{},laag2:true,laag1:true,hoog3:true,mode:'benoemen',posities:['p1'],snaren:['C','G','D','A'],voort:'geen',achteruit:true,vooruit:true,geluid:true,auto:true,beste:0,tl:{n:0,soort:'maj',okt:1,enh:false},tlm:'bekijk'};
+let S,ST;
+try{S={...DEF,...JSON.parse(localStorage.getItem('cello.inst')||'{}')}}catch(e){S={...DEF}}
+S.tl={...DEF.tl,...S.tl};if(!Array.isArray(S.posities)||!S.posities.length)S.posities=['p1'];
+try{ST=JSON.parse(localStorage.getItem('cello.stats')||'{}')||{}}catch(e){ST={}}
+for(const k of Object.keys(ST))if(!k.startsWith('ts-')&&k.split('|').length===2){ST['cello|'+k]=ST[k];delete ST[k]}
+S.per=S.per||{};
+const save=()=>{try{localStorage.setItem('cello.inst',JSON.stringify(S));localStorage.setItem('cello.stats',JSON.stringify(ST))}catch(e){}};
+
+const naam=(li,a)=>{const L=LET[li];if(a===0)return L;if(a>0)return L+'is'.repeat(a);const st=L==='E'?'Es':L==='A'?'As':L+'es';return a===-2?st+'es':st};
+function spel(m){const pc=m%12,o=Math.floor(m/12)-1,r=[];
+  for(let li=0;li<7;li++)for(const a of[0,1,-1]){
+    if((PCS[li]+a+12)%12!==pc)continue;const L=LET[li];
+    if((a===1&&(L==='E'||L==='B'))||(a===-1&&(L==='F'||L==='C')))continue;
+    r.push({li,a,o,step:o*7+li})}
+  return r}
+function spelAls(m,li){let a=((m-PCS[li])%12+12)%12;if(a>6)a-=12;const nat=m-a,o=Math.floor(nat/12)-1;return{li,a,o,step:o*7+li}}
+const toegestaan=sp=>sp.a===0||(sp.a===1&&(S.voort==='kruis'||S.voort==='beide'))||(sp.a===-1&&(S.voort==='mol'||S.voort==='beide'));
+const gekozen=()=>{const r=POSITIONS.filter(p=>S.posities.includes(p.id));return r.length?r:[P1]};
+const positie=()=>P1; // toonladders blijven in de eerste positie
+const MAXK=alle=>Math.max(...(alle?[P1]:gekozen()).flatMap(p=>p.grepen.flatMap(g=>g.vingers.map(v=>v[1]))));
+const PN=id=>(POSITIONS.find(p=>p.id===id)||{naam:''}).naam.toLowerCase();
+
+const effId=(p,sid,gid)=>p.basis?(p.basis[sid]===gid?'normaal':gid):gid;
+const basisGreep=(p,sid)=>p.grepen.find(g=>effId(p,sid,g.id)==='normaal')||p.grepen[0];
+function cellen(alle){const out=[],aan=g=>alle||g==='normaal'||S[g]!==false;
+  for(const s of STRINGS){if(!alle&&!S.snaren.includes(s.id))continue;
+    for(let k=0;k<=MAXK(alle);k++){let f=[];
+      if(k===0)f=[{v:0,g:['los']}];
+      else for(const p of alle?[P1]:gekozen())for(const gr of p.grepen){const gid=effId(p,s.id,gr.id);if(!aan(gid))continue;
+        for(const[v,o]of gr.vingers)if(o===k){const e=f.find(x=>x.v===v&&x.p===p.id);e?e.g.push(gid):f.push({v,g:[gid],p:p.id})}}
+      if(f.length)out.push({s:s.id,k,m:s.midi+k,f,ext:k>0&&!f.some(x=>x.g.includes('normaal'))})}}
+  return out}
+const meer=()=>S.mode!=='toonladders'&&gekozen().length>1;
+const vingerUit=x=>x.v+'e vinger'+(meer()?' in de '+PN(x.p):'')+(x.g.includes('normaal')?'':' ('+x.g.map(g=>GN[g]).join(' of ')+')');
+const vingerTekst=c=>c.k===0?'losse '+c.s+'-snaar':c.s+'-snaar, '+c.f.map(vingerUit).join(', of ');
+const namen=m=>{const sp=spel(m),t=sp.filter(toegestaan);return(t.length?t:sp).map(s=>naam(s.li,s.a)).join(' / ')};
+
+/* ---------- Toonsoorten en kwintencirkel ---------- */
+// n = aantal kruizen (+) of mollen (-). Elke kwint omhoog: +4 letters, +7 halve tonen.
+function grondtoon(n,mineur){let li=((4*n)%7+7)%7,pc=((7*n)%12+12)%12;if(mineur){li=(li+5)%7;pc=(pc+9)%12}let a=pc-PCS[li];if(a>6)a-=12;if(a<-6)a+=12;return{li,a,pc}}
+const sigAcc=(n,li)=>n>0?(KRUIS_L.slice(0,n).includes(li)?1:0):n<0?(MOL_L.slice(0,-n).includes(li)?-1:0):0;
+const sigTekst=n=>n===0?'geen voortekens':n>0?`${n} ${n===1?'kruis':'kruizen'}: ${KRUIS_L.slice(0,n).map(li=>naam(li,1)).join(', ')}`:`${-n} ${n===-1?'mol':'mollen'}: ${MOL_L.slice(0,-n).map(li=>naam(li,-1)).join(', ')}`;
+const toonNaam=(n,mineur)=>{const t=grondtoon(n,mineur),x=naam(t.li,t.a);return mineur?x.toLowerCase():x};
+const nVanIndex=(i,enh)=>i===6?(enh?-6:6):i<6?i:i-12;
+const MAXM=()=>Math.max(...cellen(true).map(c=>c.m));
+function ladder(n,soort,okt){const t=grondtoon(n,soort!=='maj'),iv=SOORTEN[soort].iv,m0=STRINGS[0].midi+((t.pc-STRINGS[0].midi%12+12)%12),r=[];
+  for(let i=0;i<=7*okt;i++){const d=i%7,li=(t.li+d)%7,m=m0+iv[d]+12*Math.floor(i/7);r.push(spelAls(m,li))}
+  return{t,m0,noten:r.map((sp,i)=>({sp,m:m0+iv[i%7]+12*Math.floor(i/7)}))}}
+// Kies per snaar één greep die alle ladder-noten op die snaar dekt (voorkeur: normaal).
+// Een noot die ook zonder uitrekken (vak 7 of lager) te spelen is, toon je niet met de verlengde 4.
+const overbodig=(c,alle)=>c.k>7&&alle.some(o=>o.m===c.m&&o.k<=7);
+function ladderGrepen(ms){const res={},A=cellen(true);
+  for(const s of STRINGS){const ks=[...new Set(A.filter(c=>c.s===s.id&&c.k>0&&ms.includes(c.m)&&!overbodig(c,A)).map(c=>c.k))];
+    // Neem steeds de greep die de meeste opeenvolgende noten dekt (bij gelijkspel: normaal eerst).
+    ks.sort((a,b)=>a-b);const bg=basisGreep(positie(),s.id),segs=[],G=[bg,...positie().grepen.filter(g=>g!==bg)],heeft=(g,k)=>g.vingers.some(v=>v[1]===k);
+    while(ks.length){let best=null,n=0;for(const g of G){let i=0;while(i<ks.length&&heeft(g,ks[i]))i++;if(i>n){n=i;best=g}}
+      if(!best)break;segs.push({g:best,ks:ks.splice(0,n)})}
+    res[s.id]=segs}
+  return res}
+
+/* ---------- Oefenvragen ---------- */
+function pool(){const r=[];
+  for(const c of cellen())for(const sp of spel(c.m))if(toegestaan(sp))r.push({c,sp,key:I.id+'|'+naam(sp.li,sp.a)+'|'+sp.o});
+  if(S.mode==='greep'){const seen=new Set();return r.filter(it=>{const id=it.c.s+it.c.k;if(seen.has(id))return false;seen.add(id);return true})}
+  return r}
+let last='';
+function kies(){const p=pool();if(!p.length)return null;
+  const w=p.map(it=>{const x=ST[it.key]||{n:0,g:0};return it.key===last?0.03:1+4*(x.n-x.g+1)/(x.n+2)});
+  let t=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<p.length;i++){t-=w[i];if(t<=0){last=p[i].key;return p[i]}}
+  return p[p.length-1]}
+function kiesToonsoort(){let n,mineur,key;do{n=Math.floor(Math.random()*13)-6;mineur=Math.random()<.5;key=(mineur?'ts-min':'ts-maj')+'|'+n}while(key===last);last=key;return{n,mineur,key}}
+
+/* ---------- Geluid ---------- */
+let ac;
+function speel(m,na=0){if(!S.geluid)return;try{
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  const f=440*2**((m-69)/12),t=ac.currentTime+na,o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),d=na?.5:1.5;
+  o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=Math.min(3500,f*5);lp.Q.value=2;
+  lfo.frequency.value=5.2;lg.gain.value=f*.005;lfo.connect(lg).connect(o.frequency);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.08);g.gain.setValueAtTime(.22,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);
+  o.connect(lp).connect(g).connect(ac.destination);o.start(t);lfo.start(t+.15);o.stop(t+d+.1);lfo.stop(t+d+.1)}catch(e){}}
+
+/* ---------- Tekenen ---------- */
+const Y=st=>116-(st-CL.onder)*7;
+const GLYPH={'-2':'𝄫','-1':'♭','0':'♮','1':'♯','2':'×'};
+function staffSVG({W=300,sig=0,noten=[],vraag=false}){
+  let h='';for(let i=0;i<5;i++)h+=`<line x1="10" x2="${W-10}" y1="${60+i*14}" y2="${60+i*14}" class="sl"/>`;
+  h+=`<text x="30" y="${CL.gy}" class="vsl" style="font-size:${CL.fs}px">${CL.glyph}</text>`;
+  const pos=sig>0?CL.kruis:CL.mol;
+  for(let i=0;i<Math.abs(sig);i++)h+=`<text class="sig" x="${106+i*12}" y="${Y(pos[i])+(sig>0?8:4)}" text-anchor="middle">${sig>0?'♯':'♭'}</text>`;
+  if(vraag)h+=`<text x="${W/2+35}" y="100" text-anchor="middle" font-size="40" font-weight="800" fill="currentColor" opacity=".35">?</text>`;
+  for(const{sp,x,cl}of noten){const y=Y(sp.step),b=CL.onder,led=st=>`<line x1="${x-15}" x2="${x+15}" y1="${Y(st)}" y2="${Y(st)}" class="sl"/>`;
+    for(let st=b-2;st>=sp.step;st-=2)h+=led(st);
+    for(let st=b+10;st<=sp.step;st+=2)h+=led(st);
+    const down=sp.step>=b+4;
+    h+=`<g class="nt ${cl||''}"><ellipse cx="${x}" cy="${y}" rx="8.6" ry="6.2" transform="rotate(-22 ${x} ${y})"/>`;
+    h+=down?`<line x1="${x-7.9}" x2="${x-7.9}" y1="${y+1}" y2="${y+49}"/>`:`<line x1="${x+7.9}" x2="${x+7.9}" y1="${y-1}" y2="${y-49}"/>`;
+    if(sp.a!==sigAcc(sig,sp.li))h+=`<text x="${x-22}" y="${y+(sp.a===-1?4:8)}" text-anchor="middle" style="font-size:${noten.length>1?22:26}px">${GLYPH[sp.a]}</text>`;
+    h+='</g>'}
+  $('staff').setAttribute('viewBox',`0 -30 ${W} 200`);
+  return h}
+const RY=k=>k===0?38:62+(k-.5)*40;
+const FILL={spook:'rgba(255,255,255,.07)',ok:'var(--ok)',bad:'var(--bad)',sel:'#ffffff',x:'var(--ext)',n:'#f4ede6',leeg:'#b9ada5',grond:'#ffffff'};
+function boardSVG(marks,klik){
+  const MK=MAXK(S.mode==='toonladders'),H=62+MK*40+12;
+  let h=`<defs><linearGradient id="eb" x1="0" x2="1"><stop offset="0" stop-color="#2d241f"/><stop offset=".5" stop-color="#14100d"/><stop offset="1" stop-color="#2d241f"/></linearGradient></defs>`;
+  h+=`<polygon points="44,62 276,62 290,${H} 30,${H}" fill="url(#eb)"/>`;
+  for(let k=1;k<=MK;k++)h+=`<line x1="40" x2="280" y1="${RY(k)}" y2="${RY(k)}" stroke="#fff" stroke-opacity=".07" stroke-width="18"/>`;
+  h+=`<rect x="38" y="57" width="244" height="7" rx="2" fill="#efe6d8"/>`;
+  const alle=S.mode==='toonladders';
+  for(const s of STRINGS){const on=alle||S.snaren.includes(s.id);
+    h+=`<line x1="${BX[s.id]}" x2="${BX[s.id]}" y1="18" y2="${H}" stroke="#c9c3bb" stroke-width="${s.w}" opacity="${on?1:.3}"/>`;
+    h+=`<text x="${BX[s.id]}" y="14" text-anchor="middle" font-weight="800" font-size="14" fill="currentColor" opacity="${on?1:.4}">${s.id}</text>`}
+  for(const mk of marks){const x=BX[mk.s],y=RY(mk.k),sel=mk.cl==='sel',gr=mk.cl==='grond';
+    h+=`<g class="${mk.pop?'pop':''}" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${sel?16:mk.cl==='leeg'?11:mk.cl==='spook'?12:14}" fill="${FILL[mk.cl]}" stroke="${sel?'var(--acc)':gr?'var(--ok)':mk.cl==='spook'?'#fff':'#000'}" stroke-opacity="${sel||gr?1:mk.cl==='spook'?.35:.25}" stroke-width="${sel||gr?4:mk.cl==='spook'?1.5:1}" ${mk.cl==='spook'?'stroke-dasharray="3 3"':''}/>`;
+    h+=`<text x="${x}" y="${y+5.5}" text-anchor="middle" font-weight="800" font-size="${String(mk.t).length>2?11:16}" fill="${mk.cl==='ok'||mk.cl==='bad'?'#fff':'#1f1512'}">${mk.t}</text></g>`}
+  if(klik)for(const s of STRINGS){if(!alle&&!S.snaren.includes(s.id))continue;
+    for(let k=0;k<=MK;k++)h+=`<rect data-s="${s.id}" data-k="${k}" x="${BX[s.id]-30}" y="${RY(k)-20}" width="60" height="40" fill="transparent" style="cursor:pointer"/>`}
+  $('board').setAttribute('viewBox',`0 0 320 ${H+4}`);
+  return h}
+function cirkelSVG(sel,toonSig,uitslag){
+  const P=(r,a)=>[(150+r*Math.cos(a)).toFixed(1),(150+r*Math.sin(a)).toFixed(1)].join(',');
+  let h='';
+  for(let i=0;i<12;i++){const a0=(i*30-105)*Math.PI/180,a1=a0+Math.PI/6,am=a0+Math.PI/12,n=nVanIndex(i,S.tl.enh);
+    for(const[ring,ro,ri,lr,mineur]of[['maj',146,98,124,false],['min',98,58,79,true]]){
+      const isSel=sel&&sel.i===i&&sel.mineur===mineur,u=uitslag&&uitslag.find(x=>x.i===i&&x.mineur===mineur);
+      const fill=u?(u.ok?'var(--ok)':'var(--bad)'):isSel?'var(--band)':mineur?'var(--card)':'var(--paper)';
+      h+=`<path data-i="${i}" data-r="${ring}" d="M${P(ro,a0)} A${ro},${ro} 0 0 1 ${P(ro,a1)} L${P(ri,a1)} A${ri},${ri} 0 0 0 ${P(ri,a0)}Z" fill="${fill}"/>`;
+      const [lx,ly]=P(lr,am).split(','),wit=isSel||u;
+      const lab=i===6&&!toonSig?`${toonNaam(6,mineur)}/${toonNaam(-6,mineur)}`:toonNaam(n,mineur);
+      h+=`<text x="${lx}" y="${+ly+(mineur||!toonSig?5:1)}" text-anchor="middle" font-weight="${mineur?600:800}" font-size="${lab.length>5?11:mineur?14:17}" fill="${wit?'#fff':'currentColor'}">${lab}</text>`;
+      if(!mineur&&toonSig)h+=`<text x="${lx}" y="${+ly+15}" text-anchor="middle" font-size="11" fill="${wit?'#fff':'currentColor'}" opacity=".75">${n===0?'–':Math.abs(n)+(n>0?'♯':'♭')}</text>`}}
+  h+=`<circle cx="150" cy="150" r="58" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>`;
+  if(sel&&toonSig){const n=nVanIndex(sel.i,S.tl.enh);h+=`<text x="150" y="146" text-anchor="middle" font-weight="800" font-size="18" fill="currentColor">${toonNaam(n,sel.mineur)}</text><text x="150" y="166" text-anchor="middle" font-size="13" fill="currentColor" opacity=".75">${sel.mineur?'mineur':'majeur'}</text>`}
+  else h+=`<text x="150" y="155" text-anchor="middle" font-size="13" fill="currentColor" opacity=".75">kwintencirkel</text>`;
+  return h}
+
+/* ---------- Toestand en weergave ---------- */
+const $=id=>document.getElementById(id);
+let Q=null,fase='vraag',acc=0,sel=null,tik=null,fb='',tm,TQ=null,tqAntw=null;
+const score={g:0,t:0,r:0};
+const hoofdVinger=c=>(c.f.find(x=>x.g.includes('normaal'))||c.f[0]).v;
+const huidigPos=()=>{const ids=gekozen().map(p=>p.id);return S.mode==='verkennen'?(ids.includes(S.toonPos)?S.toonPos:ids[0]):(Q&&Q.p)||ids[0]};
+const cellenPos=pid=>cellen().map(c=>c.k===0?c:{...c,f:c.f.filter(x=>x.p===pid)}).filter(c=>c.f.length).map(c=>({...c,ext:c.k>0&&!c.f.some(x=>x.g.includes('normaal'))}));
+// Lege plekken op de snaar (vooral onder de gekozen positie) krijgen een doorzichtig rondje, zodat je ziet waar je zit.
+const spoken=bezet=>{const r=[],MK=MAXK();for(const s of STRINGS){if(!S.snaren.includes(s.id))continue;for(let k=1;k<=MK;k++)if(!bezet.some(c=>c.s===s.id&&c.k===k))r.push({s:s.id,k,t:'',cl:'spook'})}return r};
+const basis=(nums,uit)=>{const cs=cellenPos(huidigPos());return[...spoken(cs),...cs.filter(c=>!uit||!uit(c)).map(c=>({s:c.s,k:c.k,t:nums?hoofdVinger(c):'',cl:c.ext?'x':'n'}))]};
+const legendaStd=()=>`<span class="dot" style="background:#f4ede6"></span>${I.id==='cello'?'normale greep':I.id==='altviool'?'basisgreep (C-majeur)':'basispatroon'}<span class="dot" style="background:var(--ext)"></span>${I.grepKort}`;
+
+function nieuweVraag(){clearTimeout(tm);fase='vraag';acc=0;tik=null;fb='';tqAntw=null;
+  Q=S.mode==='verkennen'||S.mode==='toonladders'?null:kies();
+  if(Q){const ps=Q.c.k===0?gekozen().map(p=>p.id):[...new Set(Q.c.f.map(x=>x.p))],pid=ps[Math.floor(Math.random()*ps.length)];
+    Q={...Q,p:pid,c:cellenPos(pid).find(c=>c.s===Q.c.s&&c.k===Q.c.k)}}
+  TQ=S.mode==='toonladders'&&S.tlm==='raad'?kiesToonsoort():null;
+  render()}
+
+function renderToonladders(){
+  const raad=S.tlm==='raad';let vraag='',antw='',marks=[],info='',sig=0,noten=[],W=300,cl='';
+  $('tlkop').innerHTML=`<div class="seg" role="group"><button class="btn" data-tlm="bekijk" aria-pressed="${!raad}">Bekijken</button><button class="btn" data-tlm="raad" aria-pressed="${raad}">Raad de toonsoort</button></div>`;
+  let n,soort,selC=null,uitslag=null;
+  if(raad){n=TQ.n;soort=TQ.mineur?'nat':'maj';sig=n;
+    if(fase==='vraag')vraag=`Welke <b>${TQ.mineur?'mineur':'majeur'}</b>-toonsoort hoort bij deze voortekening? Tik op de ${TQ.mineur?'binnenste':'buitenste'} ring.`;
+    else{const juist={i:(n%12+12)%12,mineur:TQ.mineur,ok:true};uitslag=[juist];if(tqAntw&&!(tqAntw.i===juist.i&&tqAntw.mineur===juist.mineur))uitslag.push({...tqAntw,ok:false});
+      antw=`<div class="rij"><button class="btn" id="speelladder">♪ Speel ladder</button><button class="btn hoofd" id="volgende">Volgende →</button></div>`}}
+  else{n=S.tl.n;soort=S.tl.soort;sig=n;selC={i:(n%12+12)%12,mineur:soort!=='maj'}}
+  $('cirkel').innerHTML=cirkelSVG(selC,!raad||fase==='klaar',uitslag);
+  if(raad&&fase==='vraag'){marks=basis(true);$('legend').innerHTML=legendaStd();$('greepinfo').textContent=''}
+  else{
+    const okt=!raad&&S.tl.okt===2&&ladder(n,soort,2).noten.at(-1).m<=MAXM()?2:1;
+    // Alleen de noten die je in deze ladder echt speelt (grondtoon omhoog), zodat de greep per snaar klopt.
+    const L=ladder(n,soort,okt),op=L.noten.map(x=>x.m),neer=soort==='mel'?ladder(n,'nat',okt).noten.map(x=>x.m):[],ms=[...op,...neer];
+    const x0=118+Math.abs(sig)*12;W=Math.max(300,x0+L.noten.length*32+10);
+    noten=L.noten.map((x,i)=>({sp:x.sp,x:x0+i*32,cl:i%7===0?'ok':''}));
+    const gr=ladderGrepen(op);
+    const AC=cellen(true);for(const c of AC){if(!ms.includes(c.m)||overbodig(c,AC))continue;
+      const seg=gr[c.s].find(x=>x.ks.includes(c.k)),g=seg&&seg.g,gv=g&&g.vingers.find(x=>x[1]===c.k),v=c.k===0?0:gv?gv[0]:hoofdVinger(c);
+      // Oranje alleen als deze vinger op deze plek buiten de normale greep valt.
+      const ext=c.k>0&&!basisGreep(positie(),c.s).vingers.some(x=>x[0]===v&&x[1]===c.k);
+      marks.push({s:c.s,k:c.k,t:v,cl:c.m%12===L.t.pc?'grond':ext?'x':'n'})}
+    if(soort==='mel')for(const mk of marks){const c=cellen(true).find(c=>c.s===mk.s&&c.k===mk.k);if(!op.includes(c.m))mk.cl='leeg',mk.t=''}
+    $('legend').innerHTML=legendaStd()+'<span class="dot" style="background:#fff;outline:3px solid var(--ok)"></span>grondtoon';
+    $('greepinfo').textContent=STRINGS.map(s=>`${s.id}: ${!marks.some(mk=>mk.s===s.id)?'niet gebruikt':!gr[s.id].length?'alleen losse snaar':gr[s.id].map(x=>GN[effId(positie(),s.id,x.g.id)]).join(', dan ')}`).join(' · ');
+    const tn=toonNaam(n,soort!=='maj');
+    info=`<p style="margin:10px 2px"><b style="font-size:22px">${tn} ${SOORTEN[soort].naam}</b><br>${sigTekst(n)[0].toUpperCase()+sigTekst(n).slice(1)}.${soort==='harm'?` De 7e trap gaat een halve toon omhoog (${naam(L.noten[6].sp.li,L.noten[6].sp.a)}).`:soort==='mel'?' Omhoog gaan de 6e en 7e trap een halve toon omhoog; omlaag speel je de natuurlijke mineur (lichte bolletjes).':''}</p>`;
+    if(!raad){const kan2=ladder(n,soort,2).noten.at(-1).m<=MAXM();
+      antw=info+`<div class="seg" role="group">${Object.entries(SOORTEN).filter(([k])=>k!=='maj'||true).map(([k,x])=>`<button class="btn" data-soort="${k}" aria-pressed="${soort===k}">${k==='maj'?'Majeur':k==='nat'?'Natuurlijk':k==='harm'?'Harmonisch':'Melodisch'}</button>`).join('')}</div>
+      <div class="rij"><button class="btn" data-okt="1" aria-pressed="${okt===1}">1 octaaf</button><button class="btn" data-okt="2" aria-pressed="${okt===2}" ${kan2?'':'disabled style="opacity:.4"'}>2 octaven</button><button class="btn hoofd" id="speelladder">♪ Speel</button></div>
+      <p class="klein">Tik op de cirkel voor een andere toonsoort${S.tl.n===6||S.tl.n===-6?' (nog eens tikken op Fis/Ges wisselt tussen kruizen en mollen)':''}. Tik op een bolletje om de noot te horen.</p>`;
+      vraag=''}
+    else antw=info+antw;
+    cl=raad?(fb.startsWith('<b class="ok"')?'':''):'';}
+  $('staff').innerHTML=staffSVG({W,sig,noten});
+  $('board').innerHTML=boardSVG(marks,true);
+  $('vraag').innerHTML=vraag;$('antw').innerHTML=antw;$('fb').innerHTML=raad?fb:'';
+  $('score').innerHTML=raad?scoreHTML():'';
+  zwak()}
+const scoreHTML=()=>`<span>Goed <b>${score.g}</b> van ${score.t}</span><span>Reeks <b>${score.r}</b></span><span>Beste reeks <b>${S.beste}</b></span>`;
+
+function render(){
+  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.m===S.mode);
+  const m=S.mode,tl=m==='toonladders';
+  {const g=gekozen(),hp=huidigPos();
+   $('posbalk').innerHTML=tl||g.length<2?'':m==='verkennen'?`<div class="seg" role="group" aria-label="Toon positie">${g.map(p=>`<button class="btn" data-tp="${p.id}" aria-pressed="${p.id===hp}">${p.naam.replace(' positie','')}</button>`).join('')}</div>`:`<p class="vraag" style="text-align:center;margin:0 0 8px">${(POSITIONS.find(p=>p.id===hp)||{}).naam||''}</p>`}
+  $('cirkel').toggleAttribute('hidden',!tl);if(!tl)$('tlkop').innerHTML='';
+  if(tl)return renderToonladders();
+  $('legend').innerHTML=legendaStd();$('greepinfo').textContent='';
+  let vraag='',antw='',marks=[],klik=false,sp=null,cl='',vt=false;
+  if(m==='verkennen'){
+    vraag=sel?'':'Tik op een bolletje om de noot te zien en te horen.';
+    marks=basis(true).map(mk=>sel&&sel.s===mk.s&&sel.k===mk.k?{...mk,cl:'sel'}:mk);
+    klik=true;
+    if(sel){const sps=spel(sel.m);sp=sps.find(toegestaan)||sps[0];
+      antw=`<p style="margin:12px 2px"><b style="font-size:26px">${namen(sel.m)}</b> <span class="klein">· ${OCT[sp.o]}</span><br>${vingerTekst(sel)}</p><div class="rij"><button class="btn" id="speel">♪ Speel nog eens</button></div>`}
+  }else if(!Q){vraag='Geen noten met deze instellingen. Zet meer snaren of voortekens aan.'}
+  else{
+    const doel=c=>c.s===Q.c.s&&c.k===Q.c.k;
+    if(m==='greep'){vt=fase!=='klaar';sp=fase==='klaar'?Q.sp:null}else sp=Q.sp;
+    if(fase==='klaar')cl=fb.startsWith('<b class="ok"')?'ok':'bad';
+    if(m==='benoemen'){vraag=fase==='klaar'?'':'Hoe heet deze noot?';
+      marks=basis(true,fase==='klaar'?doel:null);
+      if(fase==='klaar')marks.push({s:Q.c.s,k:Q.c.k,t:hoofdVinger(Q.c),cl,pop:1})}
+    if(m==='plek'){vraag=fase==='vraag'?`Waar speel je deze noot${meer()?' in de '+PN(Q.p):''}? Tik op het juiste bolletje.`:fase==='vinger'?'Goede plek! Met welke vinger?':'';
+      klik=fase==='vraag';
+      const fout=tik&&!(tik.s===Q.c.s&&tik.k===Q.c.k);
+      marks=basis(fase==='klaar',c=>fase!=='vraag'&&(doel(c)||(fout&&c.s===tik.s&&c.k===tik.k)));
+      if(fase==='vinger')marks.push({s:Q.c.s,k:Q.c.k,t:'?',cl:'sel'});
+      if(fase==='klaar'){if(fout)marks.push({s:tik.s,k:tik.k,t:'✕',cl:'bad'});marks.push({s:Q.c.s,k:Q.c.k,t:hoofdVinger(Q.c),cl:fout?'ok':cl,pop:1})}}
+    if(m==='greep'){vraag=fase==='klaar'?'':'Welke noot speel je op het gemarkeerde bolletje?';
+      const f=Q.c.f[0],gt=f.g.includes('normaal')||f.g[0]==='los'?'':' — '+GN[f.g[0]];
+      if(fase!=='klaar')vraag+=` <span class="klein">(${Q.c.k===0?'losse snaar':f.v+'e vinger op de '+Q.c.s+'-snaar'+(meer()?' in de '+PN(f.p):'')+gt})</span>`;
+      marks=basis(true,doel);
+      marks.push({s:Q.c.s,k:Q.c.k,t:hoofdVinger(Q.c),cl:fase==='klaar'?cl:'sel',pop:fase==='klaar'})}
+    if(fase==='vraag'&&(m==='benoemen'||m==='greep')){
+      const accs=[[-1,'♭'],[0,'♮'],[1,'♯']].filter(([a])=>a===0||toegestaan({a}));
+      if(accs.length>1)antw+=`<div class="rij" role="group" aria-label="Voorteken">${accs.map(([a,s])=>`<button class="btn acc" data-acc="${a}" aria-pressed="${acc===a}">${s}</button>`).join('')}</div>`;
+      antw+=`<div class="rij">${LET.map((_,li)=>`<button class="btn" data-li="${li}">${naam(li,acc)}</button>`).join('')}</div>`}
+    if(fase==='vinger')antw=`<div class="rij">${[1,2,3,4].map(v=>`<button class="btn" data-v="${v}">${v}</button>`).join('')}</div>`;
+    if(fase==='klaar')antw=`<div class="rij"><button class="btn" id="speel">♪ Speel</button><button class="btn hoofd" id="volgende">Volgende →</button></div>`}
+  $('staff').innerHTML=staffSVG({noten:sp?[{sp,x:185,cl}]:[],vraag:vt});
+  $('board').innerHTML=boardSVG(marks,klik);
+  $('vraag').innerHTML=vraag;$('antw').innerHTML=antw;$('fb').innerHTML=m==='verkennen'?'':fb;
+  $('score').innerHTML=m==='verkennen'?'':scoreHTML();
+  zwak()}
+
+function telScore(ok,key){score.t++;if(ok){score.g++;score.r++;if(score.r>S.beste)S.beste=score.r}else score.r=0;
+  const x=ST[key]||(ST[key]={n:0,g:0});x.n++;if(ok)x.g++;save()}
+function klaar(ok,extra){
+  clearTimeout(tm);fase='klaar';telScore(ok,Q.key);
+  const nm=S.mode==='greep'?namen(Q.c.m):naam(Q.sp.li,Q.sp.a);
+  fb=(ok?'<b class="ok">Goed!</b> ':'<b class="bad">Helaas.</b> ')+(ok?'':extra+' ')+`Het is <b>${nm}</b> (${OCT[Q.sp.o]}): ${vingerTekst(Q.c)}.`;
+  speel(Q.c.m);render();
+  if(ok&&S.auto)tm=setTimeout(nieuweVraag,2200)}
+function antwoordToonsoort(i,mineur){
+  if(fase!=='vraag')return;const n=TQ.n,juistI=(n%12+12)%12,ok=i===juistI&&mineur===TQ.mineur;
+  tqAntw={i,mineur};fase='klaar';telScore(ok,TQ.key);
+  const nm=`${toonNaam(n,TQ.mineur)} ${TQ.mineur?'mineur':'majeur'}`,alt=Math.abs(n)===6?` (of ${toonNaam(-n,TQ.mineur)})`:'';
+  fb=(ok?'<b class="ok">Goed!</b> ':`<b class="bad">Helaas.</b> ${mineur!==TQ.mineur?`Je tikte in de ${mineur?'binnenste':'buitenste'} ring. `:''}`)+`Het is <b>${nm}</b>${alt}: ${sigTekst(n)}.`;
+  render();if(ok&&S.auto)tm=setTimeout(nieuweVraag,2600)}
+function speelLadder(){const n=S.tlm==='raad'?TQ.n:S.tl.n,soort=S.tlm==='raad'?(TQ.mineur?'nat':'maj'):S.tl.soort;
+  const okt=S.tlm!=='raad'&&S.tl.okt===2&&ladder(n,soort,2).noten.at(-1).m<=MAXM()?2:1;
+  const op=ladder(n,soort,okt).noten.map(x=>x.m),neer=(soort==='mel'?ladder(n,'nat',okt).noten.map(x=>x.m):op).slice(0,-1).reverse();
+  [...op,...neer].forEach((m,i)=>speel(m,i*.42))}
+
+function tikPlek(s,k){
+  if(S.mode==='verkennen'||S.mode==='toonladders'){const c=cellen(S.mode==='toonladders').find(c=>c.s===s&&c.k===k);if(!c)return;speel(c.m);if(S.mode==='verkennen'){sel=c;render()}return}
+  if(S.mode!=='plek'||fase!=='vraag'||!Q)return;
+  tik={s,k};
+  const c0=cellenPos(Q.p).find(c=>c.s===s&&c.k===k);
+  if(c0&&c0.m===Q.c.m){Q={...Q,c:c0};if(k===0)klaar(true);else{fase='vinger';render()}}
+  else{const c=cellen().find(c=>c.s===s&&c.k===k);klaar(false,`Jij tikte ${c?namen(c.m)+' aan':'een plek aan die in deze greep niet gebruikt wordt'}.`)}}
+
+function zwak(){const r=Object.entries(ST).filter(([k,x])=>k.startsWith(I.id+'|')&&x.n>=3&&x.g<x.n).sort((a,b)=>a[1].g/a[1].n-b[1].g/b[1].n).slice(0,5);
+  $('zwak').textContent=r.length?'Lastigste noten tot nu toe: '+r.map(([k,x])=>{const[,n,o]=k.split('|');return `${n} (${OCT[o]||o}) ${Math.round(100*x.g/x.n)}%`}).join(', ')+'. Deze komen vaker terug.':'De app onthoudt welke noten je lastig vindt en vraagt die vaker.'}
+
+/* ---------- Gebeurtenissen ---------- */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;sel=null;save();nieuweVraag()});
+$('board').addEventListener('click',e=>{const r=e.target.closest('[data-k]');if(r)tikPlek(r.dataset.s,+r.dataset.k)});
+$('posbalk').addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(!b)return;S.toonPos=b.dataset.tp;sel=null;save();render()});
+$('tlkop').addEventListener('click',e=>{const b=e.target.closest('[data-tlm]');if(!b)return;S.tlm=b.dataset.tlm;save();nieuweVraag()});
+$('cirkel').addEventListener('click',e=>{const p=e.target.closest('[data-i]');if(!p)return;const i=+p.dataset.i,mineur=p.dataset.r==='min';
+  if(S.tlm==='raad')return antwoordToonsoort(i,mineur);
+  const was=(S.tl.n%12+12)%12;if(i===6&&was===6)S.tl.enh=!S.tl.enh;
+  S.tl.n=nVanIndex(i,S.tl.enh);
+  if(mineur&&S.tl.soort==='maj')S.tl.soort='nat';if(!mineur)S.tl.soort='maj';
+  save();render();speel(36+grondtoon(S.tl.n,mineur).pc+12)});
+$('antw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.id==='volgende')return nieuweVraag();
+  if(b.id==='speel')return speel((sel&&S.mode==='verkennen'?sel:Q.c).m);
+  if(b.id==='speelladder')return speelLadder();
+  if(b.dataset.soort){S.tl.soort=b.dataset.soort;save();return render()}
+  if(b.dataset.okt){S.tl.okt=+b.dataset.okt;save();return render()}
+  if(b.dataset.acc!==undefined){acc=+b.dataset.acc;return render()}
+  if(b.dataset.li!==undefined){const li=+b.dataset.li,a=acc;
+    const ok=S.mode==='benoemen'?li===Q.sp.li&&a===Q.sp.a:spel(Q.c.m).some(s=>s.li===li&&s.a===a);
+    return klaar(ok,`Jij koos ${naam(li,a)}.`)}
+  if(b.dataset.v!==undefined){const v=+b.dataset.v;return klaar(Q.c.f.some(x=>x.v===v),`Goede plek, maar vinger ${v} klopt niet.`)}});
+
+function bouwInstellingen(){
+  $('posities').innerHTML='<legend>Posities (je kunt er meer kiezen)</legend>'+POSITIONS.map(p=>`<label><input type="checkbox" value="${p.id}" ${S.posities.includes(p.id)?'checked':''}>${p.naam}</label>`).join('');
+  $('snaren').innerHTML='<legend>Snaren</legend>'+STRINGS.map(s=>`<label><input type="checkbox" value="${s.id}" ${S.snaren.includes(s.id)?'checked':''}>${s.id}-snaar</label>`).join('');
+  $('grepen').innerHTML=`<legend>${I.grepTitel}</legend>`+Object.entries(I.grepUitleg).map(([id,t])=>`<label><input type="checkbox" data-g="${id}" ${S[id]!==false?'checked':''}>${t}</label>`).join('');
+  for(const r of document.querySelectorAll('[name=voort]'))r.checked=r.value===S.voort;
+  for(const id of['geluid','auto'])$(id).checked=!!S[id];
+  for(const b of document.querySelectorAll('#instr button'))b.setAttribute('aria-pressed',b.dataset.i===I.id);
+  $('tabplek').textContent=`Waar op de ${I.naam.toLowerCase()}?`;
+  $('board').setAttribute('aria-label',`Hals van de ${I.naam.toLowerCase()} met de snaren ${STRINGS.map(s=>s.id).join(', ')}`);
+  kop()}
+const kop=()=>{const g=gekozen();$('sub').textContent=CL.naam+' · '+(g.length===1?g[0].naam.toLowerCase():g.length+' posities')+' · '+I.grepTitel.toLowerCase()+' · toonladders'};
+function kiesInstrument(id){S.per[I.id]={posities:S.posities,snaren:S.snaren};zetInstrument(id);
+  const st=S.per[I.id]||{};S.posities=(st.posities||['p1']).filter(x=>POSITIONS.some(p=>p.id===x));if(!S.posities.length)S.posities=['p1'];
+  S.snaren=(st.snaren||STRINGS.map(s=>s.id)).filter(x=>STRINGS.some(s=>s.id===x));if(!S.snaren.length)S.snaren=STRINGS.map(s=>s.id);
+  sel=null;bouwInstellingen();save()}
+// Start altijd met de cello.
+kiesInstrument('cello');
+$('instr').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||b.dataset.i===I.id)return;kiesInstrument(b.dataset.i);nieuweVraag()});
+$('inst').addEventListener('change',e=>{const t=e.target;
+  if(t.closest('#posities')){const v=[...document.querySelectorAll('#posities input:checked')].map(i=>i.value);if(!v.length){t.checked=true;return}S.posities=v;kop()}
+  else if(t.closest('#snaren')){const v=[...document.querySelectorAll('#snaren input:checked')].map(i=>i.value);if(!v.length){t.checked=true;return}S.snaren=STRINGS.map(s=>s.id).filter(id=>v.includes(id))}
+  else if(t.name==='voort')S.voort=t.value;
+  else if(t.dataset.g)S[t.dataset.g]=t.checked;
+  else S[t.id]=t.checked;
+  save();sel=null;nieuweVraag()});
+$('reset').addEventListener('click',()=>{ST={};S.beste=0;score.g=score.t=score.r=0;save();render()});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select'))return;
+  if(fase==='klaar'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return nieuweVraag()}
+  const li=LET.indexOf(e.key.toUpperCase());if(li>=0&&fase==='vraag'&&(S.mode==='benoemen'||S.mode==='greep')){const b=document.querySelector(`[data-li="${li}"]`);if(b)b.click()}});
+nieuweVraag();
+}
+</script>
+</body>
+</html>
