@@ -169,13 +169,20 @@ window.CelloMic=(()=>{
     if(p){hist.push(p.f);if(hist.length>3)hist.shift();const s=[...hist].sort((a,b)=>a-b),med=s[Math.floor(s.length/2)];
       if(Math.abs(1200*Math.log2(p.f/med))>80)p={...p,f:med}}else hist=[];
     for(const fn of subs)try{fn(p)}catch(e){console.error(e)}}
-  async function start(ac){if(stream)return true;
+  // maak(nieuw) geeft de AudioContext; met nieuw=true een verse (nodig op iPad/iPhone, zie hieronder).
+  async function start(maak){if(stream)return true;
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('geen');
+    const get=typeof maak==='function'?maak:()=>maak;get(false);
+    try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    if(ac.state==='suspended')await ac.resume();
+    // Safari (iOS): een AudioContext die vóór de microfoon is gemaakt, krijgt vaak alleen stilte binnen. Daarom een nieuwe.
+    const ac=get(true);
+    if(ac.state!=='running')try{await ac.resume()}catch(e){}
     src=ac.createMediaStreamSource(stream);an=ac.createAnalyser();an.fftSize=4096;buf=new Float32Array(an.fftSize);src.connect(an);
+    // Sommige Safari-versies verwerken een knoop pas als hij (stil) aan de uitgang hangt.
+    const nul=ac.createGain();nul.gain.value=0;an.connect(nul).connect(ac.destination);
     hist=[];cancelAnimationFrame(raf);lus();return true}
-  function stop(){cancelAnimationFrame(raf);raf=0;if(stream)stream.getTracks().forEach(t=>t.stop());try{src&&src.disconnect()}catch(e){}stream=src=an=null;for(const fn of subs)fn(null)}
+  function stop(){cancelAnimationFrame(raf);raf=0;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());try{src&&src.disconnect()}catch(e){}stream=src=an=null;for(const fn of subs)fn(null)}
   return{start,stop,on:fn=>(subs.add(fn),()=>subs.delete(fn)),get aan(){return!!stream},analyseer,
     fout:e=>e&&e.name==='NotAllowedError'||e&&e.name==='SecurityError'?'De microfoon is geblokkeerd. Geef de app toestemming in je browser. Werkt het in deze weergave niet, open de app dan via soelsoel.github.io/cello-noten/.':e&&e.name==='NotFoundError'?'Er is geen microfoon gevonden.':'De microfoon kan hier niet starten. Open de app via soelsoel.github.io/cello-noten/.'}})();
 </script>
@@ -236,7 +243,7 @@ window.CelloMic=(()=>{
   function refAan(id){refUit();const d=doelen().find(x=>x.id===id);if(!d)return;ref={id,stop:api.toon(d.f)}}
   async function micKnop(){const fb=el.querySelector('#stemfb');
     if(api.mic.aan){api.mic.stop();api.S.mic=false;api.save();return teken()}
-    try{await api.mic.start(api.audio());api.S.mic=true;api.save();refUit();teken()}catch(e){fb.textContent=api.mic.fout(e)}}
+    try{await api.mic.start(api.audio);api.S.mic=true;api.save();refUit();teken()}catch(e){fb.textContent=api.mic.fout(e)}}
   function klik(e){const b=e.target.closest('button');if(!b)return;const z=st();
     if(b.id==='stemmic')return micKnop();
     if(b.dataset.snaar){z.snaar=b.dataset.snaar;api.save();glad=null;return teken()}
@@ -245,7 +252,7 @@ window.CelloMic=(()=>{
   function wijzig(e){if(e.target.name==='temp'){st().temp=e.target.value;api.save();const r=ref&&ref.id;if(r)refAan(r);teken()}}
   return{
     mount(paneel,a){api=a;el=paneel;teken();el.addEventListener('click',klik);el.addEventListener('change',wijzig);uitMic=api.mic.on(hoor);
-      if(api.S.mic&&!api.mic.aan)api.mic.start(api.audio()).then(teken).catch(()=>{})},
+      if(api.S.mic&&!api.mic.aan)api.mic.start(api.audio).then(teken).catch(()=>{})},
     unmount(){refUit();uitMic&&uitMic();uitMic=null;if(el){el.removeEventListener('click',klik);el.removeEventListener('change',wijzig)}el=null}}})();
 </script>
 <script>
@@ -489,13 +496,23 @@ function kiesToonsoort(){let n,mineur,key;do{n=Math.floor(Math.random()*13)-6;mi
 
 /* ---------- Geluid ---------- */
 let ac,stilTot=0;
-const audio=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+// Afspelen ook als de iPad/iPhone op stil staat (Safari 16.4+).
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+// audio(true) maakt een nieuwe context (voor de microfoon op iOS), behalve als de metronoom loopt.
+const audio=(nieuw)=>{const AC=window.AudioContext||window.webkitAudioContext;
+  if(nieuw&&ac&&!(window.CELLO_TABS&&CELLO_TABS.metronoom&&CELLO_TABS.metronoom.loopt)){try{ac.close()}catch(e){}ac=null}
+  if(!ac){ac=new AC();ac.onstatechange=()=>{if(window.CelloMic&&$('hoor'))render()}}
+  if(ac.state!=='running')ac.resume().catch(()=>{});return ac};
+// iOS laat geluid pas toe na een tik: bij elke tik de context hervatten en één keer een stil geluidje spelen.
+let ontgrendeld=false;
+const ontgrendel=()=>{try{const a=audio();if(!ontgrendeld){const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);ontgrendeld=true}}catch(e){}};
+for(const ev of['touchend','pointerdown','keydown'])document.addEventListener(ev,ontgrendel,{capture:true,passive:true});
 const hz=m=>S.a4*2**((m-69)/12),midiVan=f=>69+12*Math.log2(f/S.a4);
 // Aanhoudende toon (voor stemmen); geeft een stopfunctie terug.
 function toon(f){const a=audio(),o=a.createOscillator(),lp=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;
   o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=Math.min(2500,f*4);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.1);
   o.connect(lp).connect(g).connect(a.destination);o.start(t);
-  return()=>{const n=a.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+.08);o.stop(n+.1)}}
+  return()=>{try{const n=a.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+.08);o.stop(n+.1)}catch(e){}}}
 function speel(m,na=0){if(!S.geluid)return;try{
   audio();
   const f=hz(m),t=ac.currentTime+na,o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),d=na?.5:1.5;
@@ -628,7 +645,7 @@ function render(){
   if(!['spelen','stemmen'].includes(m)&&CelloMic.aan)CelloMic.stop();
   if(toonModule())return;
   // Stond de microfoon de vorige keer aan, zet hem dan vanzelf weer aan.
-  if(m==='spelen'&&S.mic&&!CelloMic.aan&&!micBezig){micBezig=true;CelloMic.start(audio()).then(()=>{micBezig=false;render()},()=>{micBezig=false;S.mic=false;save();render()})}
+  if(m==='spelen'&&S.mic&&!CelloMic.aan&&!micBezig){micBezig=true;CelloMic.start(audio).then(()=>{micBezig=false;render()},()=>{micBezig=false;S.mic=false;save();render()})}
   {const g=gekozen(),hp=huidigPos();
    $('posbalk').innerHTML=tl||g.length<2?'':m==='verkennen'?`<div class="seg" role="group" aria-label="Toon positie">${g.map(p=>`<button class="btn" data-tp="${p.id}" aria-pressed="${p.id===hp}">${p.naam.replace(' positie','')}</button>`).join('')}</div>`:`<p class="vraag" style="text-align:center;margin:0 0 8px">${(POSITIONS.find(p=>p.id===hp)||{}).naam||''}</p>`}
   $('cirkel').toggleAttribute('hidden',!tl);if(!tl)$('tlkop').innerHTML='';
@@ -693,6 +710,7 @@ function spelAntw(){const aan=CelloMic.aan,tol=+S.tol;
     <div class="rij"><button class="btn" id="laathoren">♪ Laat horen</button><button class="btn" id="hint" ${SP.hint?'disabled style="opacity:.4"':''}>Toon greep</button><button class="btn" id="overslaan">Overslaan</button></div>`}
 function toonLive(){const h=$('hoor'),pin=$('pin');if(!h)return;
   if(!CelloMic.aan){h.innerHTML=fase==='klaar'?'':'Zet de microfoon aan en speel de noot. De app luistert of de toonhoogte klopt.';pin.hidden=true;return}
+  if(ac&&ac.state!=='running'){h.innerHTML='Tik ergens op het scherm om het luisteren te starten.';pin.hidden=true;return}
   if(!LIVE){h.innerHTML=fase==='klaar'?'':'Ik luister… speel de noot.';pin.hidden=true;return}
   pin.hidden=false;pin.style.left=(50+Math.max(-50,Math.min(50,LIVE.c)))+'%';
   const nm=namen(LIVE.m),sp=spel(LIVE.m)[0],c=Math.round(LIVE.c);
@@ -725,7 +743,7 @@ function spelOverslaan(){if(!SP.fout&&!SP.hint)telScore(false,Q.key);clearTimeou
   fb=`Overgeslagen. Het is <b>${naam(Q.sp.li,Q.sp.a)}</b> (${OCT[Q.sp.o]}): ${vingerTekst(Q.c)}.`;speel(Q.c.m);render()}
 async function micKnop(){
   if(CelloMic.aan){CelloMic.stop();S.mic=false;save();LIVE=null;return render()}
-  try{await CelloMic.start(audio());S.mic=true;save();SP.stilTot=performance.now()+300;render()}catch(e){$('fb').textContent=CelloMic.fout(e)}}
+  try{await CelloMic.start(audio);S.mic=true;save();SP.stilTot=performance.now()+300;render()}catch(e){$('fb').textContent=CelloMic.fout(e)}}
 CelloMic.on(spelLuister);
 
 /* ---------- Moduletabbladen (stemmen, metronoom): eigen paneel, zie CELLO_TABS ---------- */
