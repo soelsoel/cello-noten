@@ -5,27 +5,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Noten leren voor cello en altviool</title>
 <meta name="claude:search" content="Oefenapp om noten te leren voor cello en altviool: noten lezen in bas- en altsleutel, benoemen en vinden op een getekende hals met vingerzetting en posities, toonladders met kwintencirkel. Speel de noot op je eigen instrument en de app controleert via de microfoon de toonhoogte. Met stemapparaat (A 440 tot 442 Hz) en een metronoom met maatsoorten, accenten, onderverdelingen en tempotrainer.">
-<meta name="theme-color" content="#6e2615">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: rustig oefenmaatje, helder en bemoedigend
    IDEA: een lesboekpagina naast de echte hals van de cello
    PICTURE: notenbalk met bassleutel + ebbenhouten hals met snaren en vingerstippen
-   COLOUR and TYPE: vernisrood als veld, wit papier, ebben hals, groen/rood voor feedback; Figtree
+   COLOUR and TYPE (stijl B, 17-12): strak en licht, wit/grijs vlak, zwarte hoofdknoppen, één oranje accent; donkere variant via light-dark(); Inter Tight
    LAYOUT: balk + antwoorden boven, hals eronder; naast elkaar vanaf 820px */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100e);--ink:light-dark(#1f1512,#f2ebe6);--mut:light-dark(#6d5d56,#b6a69e);--band:light-dark(#6e2615,#3d140b);--bink:#fff4ec;--card:light-dark(#f6f1ee,#211a17);--line:light-dark(#d8ccc6,#3d322c);--paper:light-dark(#ffffff,#1a1412);--acc:light-dark(#6e2615,#ee9a77);--ok:#1f8a5b;--bad:#c62f26;--ext:#d98a2b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Inter Tight',system-ui,sans-serif;overflow-x:clip}
 .top{background:var(--band);color:var(--bink);padding:18px max(4vw,14px) 0}
 h1{font-size:clamp(24px,5vw,34px);line-height:1.05;margin:0 0 14px;font-weight:800;text-wrap:balance}
 h1 small{display:block;font-size:15px;font-weight:400;opacity:.8;margin-top:6px}
 nav{display:flex;gap:4px;overflow-x:auto}
-nav button{flex:none;border:0;background:transparent;color:var(--bink);font:600 15px Figtree,sans-serif;padding:12px 14px;border-radius:12px 12px 0 0;min-height:44px;opacity:.8;cursor:pointer}
+nav button{flex:none;border:0;background:transparent;color:var(--bink);font:600 15px 'Inter Tight',sans-serif;padding:12px 14px;border-radius:12px 12px 0 0;min-height:44px;opacity:.8;cursor:pointer}
 nav button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1}
 .wrap{display:grid;gap:16px;padding:16px max(4vw,14px);max-width:1100px;margin:0 auto}
-@media(min-width:820px){.wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+@media(min-width:1100px){.wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
 .card{background:var(--card);border-radius:18px;padding:14px}
 #staff{width:100%;height:auto;display:block;background:var(--paper);border-radius:12px;max-height:240px}
 #board{width:100%;max-width:380px;height:auto;display:block;margin:0 auto;touch-action:manipulation}
@@ -34,7 +34,7 @@ nav button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1}
 .nt line{stroke-width:1.6}.nt text{stroke:none;font:26px serif}
 .vraag{font-weight:600;font-size:19px;margin:12px 2px 8px;min-height:28px}
 .rij{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.btn{flex:1 1 0;min-width:44px;min-height:48px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:600 18px Figtree,sans-serif;border-radius:12px;cursor:pointer;padding:6px 8px}
+.btn{flex:1 1 0;min-width:44px;min-height:48px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:600 18px 'Inter Tight',sans-serif;border-radius:12px;cursor:pointer;padding:6px 8px}
 .btn:focus-visible,nav button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 .btn.hoofd{background:var(--band);border-color:var(--band);color:var(--bink)}
@@ -49,7 +49,7 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;margin-bottom:4px}
 label{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-right:16px}
 input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--acc)}
-select{font:16px Figtree,sans-serif;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+select{font:16px 'Inter Tight',sans-serif;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
 .klein{font-size:14px;color:var(--mut)}
 #cirkel{width:100%;max-width:340px;display:block;margin:0 auto 12px;touch-action:manipulation}
 #cirkel path{stroke:var(--line);stroke-width:1.5;cursor:pointer}#cirkel text{pointer-events:none}
@@ -66,24 +66,69 @@ select{font:16px Figtree,sans-serif;padding:8px;border-radius:8px;border:1px sol
 #paneel[hidden],#oefen[hidden]{display:none}
 #meter{width:100%;max-width:360px;display:block;margin:0 auto}.stemnoot{text-align:center;font-size:40px;font-weight:800;margin:0;line-height:1.1}.stemhz{text-align:center;color:var(--mut);margin:4px 0 8px}
 .snaartabel>div{display:grid;grid-template-columns:5em 1fr auto;align-items:center;gap:8px;padding:6px 8px;border-radius:12px}.snaartabel>div.actief{background:var(--paper);outline:2px solid var(--acc)}.snaartabel .btn{flex:none;font-size:15px;min-height:44px;padding:6px 12px}
-.mkop{display:flex;align-items:center;gap:14px}#mbpm{font:800 64px/1 Figtree,sans-serif;width:3.3em;flex:none;padding:0;border:0;border-radius:0;border-bottom:3px dashed var(--line);background:transparent;color:var(--ink);text-align:left;-moz-appearance:textfield}.mbpm::-webkit-inner-spin-button,.mbpm::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}#mbpm:focus{outline:none;border-bottom-color:var(--acc)}.mgroot{margin-left:auto;font-size:44px;font-weight:800;color:var(--acc)}
+.mkop{display:flex;align-items:center;gap:14px}#mbpm{font:800 64px/1 'Inter Tight',sans-serif;width:3.3em;flex:none;padding:0;border:0;border-radius:0;border-bottom:3px dashed var(--line);background:transparent;color:var(--ink);text-align:left;-moz-appearance:textfield}.mbpm::-webkit-inner-spin-button,.mbpm::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}#mbpm:focus{outline:none;border-bottom-color:var(--acc)}.mgroot{margin-left:auto;font-size:44px;font-weight:800;color:var(--acc)}
 .mtellen{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}
-.mtel{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:800 16px Figtree,sans-serif;cursor:pointer}
+.mtel{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:800 16px 'Inter Tight',sans-serif;cursor:pointer}
 .mtel.n3{background:var(--band);color:var(--bink);border-color:var(--band)}.mtel.n2{border-color:var(--band);border-width:4px}.mtel.n0{opacity:.35;border-style:dashed}
 .mtel.nu{transform:scale(1.18);box-shadow:0 0 0 4px var(--ext)}
 input[type=range]{accent-color:var(--acc)}#mslider{width:100%;height:44px}
-input[type=number]{width:5em;font:16px Figtree,sans-serif;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+input[type=number]{width:5em;font:16px 'Inter Tight',sans-serif;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
 label.breed{display:flex;margin-right:0}label.breed input{flex:1}
 #tabs button.tikt::after{content:" ●";color:var(--ext)}
 @media(prefers-reduced-motion:no-preference){.flits{animation:flits .25s ease-out}@keyframes flits{from{box-shadow:inset 0 0 0 400px rgba(217,138,43,.35)}}.mtel{transition:transform .06s}}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.6);opacity:0}}}
+/* ---------- Stijl B: strak en licht, met donkere modus ---------- */
+:root{--bg:light-dark(#f4f4f1,#111113);--ink:light-dark(#111111,#f2f2ee);--mut:light-dark(#6b6b66,#9d9d97);--band:var(--bg);--bink:var(--ink);--card:light-dark(#ffffff,#1b1b1e);--line:light-dark(#e2e2dc,#2f2f34);--paper:light-dark(#ffffff,#1b1b1e);--acc:#ff4d1f;--hoofd:light-dark(#111111,#f2f2ee);--hoofdink:light-dark(#ffffff,#111111);--seg:light-dark(#e9e9e4,#232327);--staff:light-dark(#fafaf7,#18181b)}
+.top{padding-top:22px}h1{font-size:clamp(26px,5vw,32px);letter-spacing:-.03em}h1 small{color:var(--mut);opacity:1}
+nav{gap:0;border-bottom:1px solid var(--line)}
+nav button{color:var(--mut);opacity:1;border-radius:0;background:none!important;border-bottom:3px solid transparent;padding:10px 12px}
+nav button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.instr{display:inline-flex;background:var(--seg);border-radius:999px;padding:4px;gap:4px}
+.instr .btn{border:0!important;color:var(--ink)!important;background:transparent!important;border-radius:999px;min-height:36px;padding:4px 16px}
+.instr .btn[aria-pressed=true]{background:var(--card)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.card{border-radius:20px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05)}details{border-radius:20px}
+#staff{background:var(--staff)}
+.btn{border:1px solid var(--line);font-weight:600}
+.btn.hoofd{background:var(--hoofd);border-color:var(--hoofd);color:var(--hoofdink)}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.vraag{letter-spacing:-.01em}
+.luister{background:var(--staff);border:1px solid var(--line)}
+.mtel.n3{background:var(--hoofd);color:var(--hoofdink);border-color:var(--hoofd)}.mtel.n2{border-color:var(--hoofd)}
+/* ---------- Knoppen duidelijker + verticaal menu (17-12) ---------- */
+:root{--knop:light-dark(#ecece6,#26262b);--knoprand:light-dark(#c9c9c1,#414148);--knophover:light-dark(#e2e2da,#303036)}
+.btn{background:var(--knop);border:1px solid var(--knoprand);box-shadow:0 1px 0 var(--knoprand)}
+.btn:hover{background:var(--knophover)}
+.btn.hoofd,.btn[aria-pressed=true]{box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.btn.hoofd:hover{filter:brightness(1.15)}
+.mtel{background:var(--knop);border-color:var(--knoprand)}
+.menu{padding:0 max(4vw,14px)}
+.menuknop{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 16px;border:1px solid var(--knoprand);border-radius:14px;background:var(--card);color:var(--ink);font:700 18px 'Inter Tight',sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.menuknop .pijl{margin-left:auto;transition:transform .15s}.menuknop[aria-expanded=true] .pijl{transform:rotate(180deg)}
+.hamb,.hamb::before,.hamb::after{display:block;width:18px;height:2px;background:currentColor;border-radius:2px;position:relative}.hamb::before,.hamb::after{content:"";position:absolute}.hamb::before{top:-6px}.hamb::after{top:6px}
+nav#tabs{display:none;flex-direction:column;gap:2px;border:0;margin-top:6px;background:var(--card);border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.12);overflow:visible}
+.menu.open nav#tabs{display:flex}
+nav#tabs button{text-align:left;border:0;border-left:4px solid transparent;border-radius:10px;padding:12px 14px;font-size:16px;color:var(--ink);min-height:48px}
+nav#tabs button:hover{background:var(--knop)!important}
+nav#tabs button[aria-pressed=true]{border-left-color:var(--acc);background:var(--knop)!important;font-weight:800}
+nav#tabs button[hidden]{display:none}
+@media(min-width:900px){
+  body{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto;align-content:start}
+  body>header{grid-column:1/-1}
+  body>*:not(header):not(.menu){grid-column:2}
+  .menu{grid-column:1;grid-row:2/span 20;padding:16px 0 16px max(2vw,14px)}
+  .menuknop{display:none}
+  nav#tabs{display:flex;position:sticky;top:16px;margin:0;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05)}
+  .top{padding-bottom:16px}}
 </style>
 </head>
 <body>
 <header class="top">
   <h1 id="titel">Noten leren voor cello en altviool<small id="sub"></small></h1>
   <div class="seg instr" id="instr" role="group" aria-label="Instrument"><button class="btn" data-i="cello">Cello</button><button class="btn" data-i="altviool">Altviool</button></div>
-  <nav id="tabs">
+</header>
+<aside class="menu" id="menu">
+  <button class="menuknop" id="menuknop" aria-expanded="false" aria-controls="tabs"><span class="hamb" aria-hidden="true"></span><span id="menunaam">Menu</span><span class="pijl" aria-hidden="true">▾</span></button>
+  <nav id="tabs" aria-label="Onderdelen">
     <!-- Welke tabbladen zichtbaar zijn staat in TABS (script). -->
     <button data-m="benoemen">Noten benoemen</button>
     <button data-m="plek" id="tabplek">Waar op de cello?</button>
@@ -94,7 +139,7 @@ label.breed{display:flex;margin-right:0}label.breed input{flex:1}
     <button data-m="stemmen">Stemmen</button>
     <button data-m="metronoom">Metronoom</button>
   </nav>
-</header>
+</aside>
 <main class="wrap" id="oefen">
   <section class="card">
     <div id="tlkop"></div>
@@ -129,6 +174,11 @@ label.breed{display:flex;margin-right:0}label.breed input{flex:1}
     <fieldset><legend>Speel de noot (microfoon)</legend>
       <label>Hoe zuiver moet het zijn? <select id="tol"><option value="40">ruim (±40 cent)</option><option value="25">normaal (±25 cent)</option><option value="12">streng (±12 cent)</option></select></label><br>
       <label><input type="checkbox" id="octaaf">het octaaf moet ook kloppen</label>
+    </fieldset>
+    <fieldset id="thema"><legend>Weergave</legend>
+      <label><input type="radio" name="thema" value="auto">automatisch (zoals je apparaat)</label>
+      <label><input type="radio" name="thema" value="licht">licht</label>
+      <label><input type="radio" name="thema" value="donker">donker</label>
     </fieldset>
     <fieldset><legend>Overig</legend>
       <label><input type="checkbox" id="geluid">geluid</label>
@@ -422,13 +472,17 @@ const OCT={2:'groot octaaf',3:'klein octaaf',4:'eengestreept octaaf',5:'tweegest
 const OPSLAG='cello'; // zelfde opslag als de eerdere app: instellingen en statistiek blijven bewaard
 const TABS=['benoemen','plek','spelen','greep','verkennen','toonladders','stemmen','metronoom']; // zichtbare tabbladen
 const A4S=[440,441,442];
-const DEF={wacht:5,a4:440,tol:25,octaaf:true,mic:false,per:{},laag2:true,laag1:true,hoog3:true,mode:'benoemen',posities:['p1'],snaren:['C','G','D','A'],voort:'geen',achteruit:true,vooruit:true,geluid:true,auto:true,beste:0,tl:{n:0,soort:'maj',okt:1,enh:false},tlm:'bekijk'};
+const DEF={thema:'auto',wacht:5,a4:440,tol:25,octaaf:true,mic:false,per:{},laag2:true,laag1:true,hoog3:true,mode:'benoemen',posities:['p1'],snaren:['C','G','D','A'],voort:'geen',achteruit:true,vooruit:true,geluid:true,auto:true,beste:0,tl:{n:0,soort:'maj',okt:1,enh:false},tlm:'bekijk'};
 let S,ST;
 try{S={...DEF,...JSON.parse(localStorage.getItem(OPSLAG+'.inst')||'{}')}}catch(e){S={...DEF}}
 S.tl={...DEF.tl,...S.tl};if(!Array.isArray(S.posities)||!S.posities.length)S.posities=['p1'];
 try{ST=JSON.parse(localStorage.getItem(OPSLAG+'.stats')||'{}')||{}}catch(e){ST={}}
 for(const k of Object.keys(ST))if(!k.startsWith('ts-')&&k.split('|').length===2){ST['cello|'+k]=ST[k];delete ST[k]}
-S.per=S.per||{};if(!TABS.includes(S.mode))S.mode=TABS[0];if(!A4S.includes(S.a4))S.a4=440;
+S.per=S.per||{};
+// Weergave: automatisch volgt het apparaat (of de omgeving die data-theme zet), anders vast licht/donker.
+const themaStart=document.documentElement.getAttribute('data-theme');
+const zetThema=()=>{const r=document.documentElement;if(S.thema==='licht')r.dataset.theme='light';else if(S.thema==='donker')r.dataset.theme='dark';else if(themaStart)r.dataset.theme=themaStart;else delete r.dataset.theme};
+zetThema();if(!TABS.includes(S.mode))S.mode=TABS[0];if(!A4S.includes(S.a4))S.a4=440;
 const save=()=>{try{localStorage.setItem(OPSLAG+'.inst',JSON.stringify(S));localStorage.setItem(OPSLAG+'.stats',JSON.stringify(ST))}catch(e){}};
 
 const naam=(li,a)=>{const L=LET[li];if(a===0)return L;if(a>0)return L+'is'.repeat(a);const st=L==='E'?'Es':L==='A'?'As':L+'es';return a===-2?st+'es':st};
@@ -568,7 +622,7 @@ function cirkelSVG(sel,toonSig,uitslag){
   for(let i=0;i<12;i++){const a0=(i*30-105)*Math.PI/180,a1=a0+Math.PI/6,am=a0+Math.PI/12,n=nVanIndex(i,S.tl.enh);
     for(const[ring,ro,ri,lr,mineur]of[['maj',146,98,124,false],['min',98,58,79,true]]){
       const isSel=sel&&sel.i===i&&sel.mineur===mineur,u=uitslag&&uitslag.find(x=>x.i===i&&x.mineur===mineur);
-      const fill=u?(u.ok?'var(--ok)':'var(--bad)'):isSel?'var(--band)':mineur?'var(--card)':'var(--paper)';
+      const fill=u?(u.ok?'var(--ok)':'var(--bad)'):isSel?'var(--acc)':mineur?'var(--card)':'var(--paper)';
       h+=`<path data-i="${i}" data-r="${ring}" d="M${P(ro,a0)} A${ro},${ro} 0 0 1 ${P(ro,a1)} L${P(ri,a1)} A${ri},${ri} 0 0 0 ${P(ri,a0)}Z" fill="${fill}"/>`;
       const [lx,ly]=P(lr,am).split(','),wit=isSel||u;
       const lab=i===6&&!toonSig?`${toonNaam(6,mineur)}/${toonNaam(-6,mineur)}`:toonNaam(n,mineur);
@@ -642,7 +696,7 @@ const scoreHTML=()=>`<span>Goed <b>${score.g}</b> van ${score.t}</span><span>Ree
 
 function render(){
   for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.m===S.mode);
-  {const b=document.querySelector('#tabs [aria-pressed=true]'),n=$('tabs');if(b&&n.scrollWidth>n.clientWidth)n.scrollTo({left:b.offsetLeft-(n.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}
+  {const b=document.querySelector('#tabs [aria-pressed=true]');$('menunaam').textContent=b?b.textContent:'Menu'}
   const m=S.mode,tl=m==='toonladders';
   if(!['spelen','stemmen'].includes(m)&&CelloMic.aan)CelloMic.stop();
   if(toonModule())return;
@@ -793,7 +847,10 @@ function zwak(){const r=Object.entries(ST).filter(([k,x])=>k.startsWith(I.id+'|'
   $('zwak').textContent=r.length?'Lastigste noten tot nu toe: '+r.map(([k,x])=>{const[,n,o]=k.split('|');return `${n} (${OCT[o]||o}) ${Math.round(100*x.g/x.n)}%`}).join(', ')+'. Deze komen vaker terug.':'De app onthoudt welke noten je lastig vindt en vraagt die vaker.'}
 
 /* ---------- Gebeurtenissen ---------- */
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;sel=null;save();nieuweVraag()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;menuOpen(false);S.mode=b.dataset.m;sel=null;save();nieuweVraag()});
+const menuOpen=aan=>{$('menu').classList.toggle('open',aan);$('menuknop').setAttribute('aria-expanded',aan)};
+$('menuknop').addEventListener('click',()=>menuOpen(!$('menu').classList.contains('open')));
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menuOpen(false)});
 $('board').addEventListener('click',e=>{const r=e.target.closest('[data-k]');if(r)tikPlek(r.dataset.s,+r.dataset.k)});
 $('posbalk').addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(!b)return;S.toonPos=b.dataset.tp;sel=null;save();render()});
 $('tlkop').addEventListener('click',e=>{const b=e.target.closest('[data-tlm]');if(!b)return;S.tlm=b.dataset.tlm;save();nieuweVraag()});
@@ -824,6 +881,7 @@ function bouwInstellingen(){
   $('snaren').innerHTML='<legend>Snaren</legend>'+STRINGS.map(s=>`<label><input type="checkbox" value="${s.id}" ${S.snaren.includes(s.id)?'checked':''}>${s.id}-snaar</label>`).join('');
   $('grepen').innerHTML=`<legend>${I.grepTitel}</legend>`+Object.entries(I.grepUitleg).map(([id,t])=>`<label><input type="checkbox" data-g="${id}" ${S[id]!==false?'checked':''}>${t}</label>`).join('');
   for(const r of document.querySelectorAll('[name=voort]'))r.checked=r.value===S.voort;
+  for(const r of document.querySelectorAll('[name=thema]'))r.checked=r.value===S.thema;
   for(const id of['geluid','auto','octaaf'])$(id).checked=!!S[id];
   $('tol').value=String(S.tol);$('wacht').value=String(S.wacht);
   $('a4').innerHTML='<legend>Stemtoon (geldt voor geluid, microfoon en stemmen)</legend>'+A4S.map(f=>`<label><input type="radio" name="a4" value="${f}" ${S.a4===f?'checked':''}>A = ${f} Hz</label>`).join('');
@@ -844,6 +902,7 @@ $('instr').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(
 $('inst').addEventListener('change',e=>{const t=e.target;
   if(t.closest('#posities')){const v=[...document.querySelectorAll('#posities input:checked')].map(i=>i.value);if(!v.length){t.checked=true;return}S.posities=v;kop()}
   else if(t.closest('#snaren')){const v=[...document.querySelectorAll('#snaren input:checked')].map(i=>i.value);if(!v.length){t.checked=true;return}S.snaren=STRINGS.map(s=>s.id).filter(id=>v.includes(id))}
+  else if(t.name==='thema'){S.thema=t.value;zetThema();save();return}
   else if(t.name==='voort')S.voort=t.value;
   else if(t.name==='a4'){S.a4=+t.value;kop();save();if(actief)actief.mount&&(actief.unmount(),actief=null);return render()}
   else if(t.id==='tol'){S.tol=+t.value;save();return render()}
