@@ -66,7 +66,7 @@ select{font:16px Figtree,sans-serif;padding:8px;border-radius:8px;border:1px sol
 #paneel[hidden],#oefen[hidden]{display:none}
 #meter{width:100%;max-width:360px;display:block;margin:0 auto}.stemnoot{text-align:center;font-size:40px;font-weight:800;margin:0;line-height:1.1}.stemhz{text-align:center;color:var(--mut);margin:4px 0 8px}
 .snaartabel>div{display:grid;grid-template-columns:5em 1fr auto;align-items:center;gap:8px;padding:6px 8px;border-radius:12px}.snaartabel>div.actief{background:var(--paper);outline:2px solid var(--acc)}.snaartabel .btn{flex:none;font-size:15px;min-height:44px;padding:6px 12px}
-.mkop{display:flex;align-items:center;gap:14px}.mbpm{font-size:64px;font-weight:800;line-height:1;min-width:2.2ch}.mgroot{margin-left:auto;font-size:44px;font-weight:800;color:var(--acc)}
+.mkop{display:flex;align-items:center;gap:14px}#mbpm{font:800 64px/1 Figtree,sans-serif;width:3.3em;flex:none;padding:0;border:0;border-radius:0;border-bottom:3px dashed var(--line);background:transparent;color:var(--ink);text-align:left;-moz-appearance:textfield}.mbpm::-webkit-inner-spin-button,.mbpm::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}#mbpm:focus{outline:none;border-bottom-color:var(--acc)}.mgroot{margin-left:auto;font-size:44px;font-weight:800;color:var(--acc)}
 .mtellen{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}
 .mtel{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:800 16px Figtree,sans-serif;cursor:pointer}
 .mtel.n3{background:var(--band);color:var(--bink);border-color:var(--band)}.mtel.n2{border-color:var(--band);border-width:4px}.mtel.n0{opacity:.35;border-style:dashed}
@@ -133,6 +133,7 @@ label.breed{display:flex;margin-right:0}label.breed input{flex:1}
     <fieldset><legend>Overig</legend>
       <label><input type="checkbox" id="geluid">geluid</label>
       <label><input type="checkbox" id="auto">na een goed antwoord automatisch door</label>
+      <label>bij Speel de noot na <select id="wacht"><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="8">8</option></select> seconden</label>
     </fieldset>
     <p id="zwak" class="klein"></p>
     <p><button class="btn" id="reset" style="flex:none;font-size:15px;padding:8px 14px">Statistiek wissen</button></p>
@@ -310,11 +311,11 @@ window.CelloMic=(()=>{
     const k=el.querySelector('#mgroot');if(k)k.textContent=t<0?'':zwijg?'(stil)':t+1;
     if(t===0&&M.flits&&!zwijg){const c=el.querySelector('#mkaart');c.classList.remove('flits');void c.offsetWidth;c.classList.add('flits')}}
   function knop(){if(!el||!el.isConnected)return;const b=el.querySelector('#mstart');if(b){b.textContent=loopt?'■ Stop':'▶ Start';b.setAttribute('aria-pressed',loopt)}}
-  function bijBpm(){if(!el||!el.isConnected)return;el.querySelector('#mbpm').textContent=M.bpm;el.querySelector('#mnaam').textContent=tempoNaam(M.bpm);const r=el.querySelector('#mslider');if(r&&document.activeElement!==r)r.value=M.bpm}
+  function bijBpm(){if(!el||!el.isConnected)return;{const i=el.querySelector('#mbpm');if(document.activeElement!==i)i.value=M.bpm}el.querySelector('#mnaam').textContent=tempoNaam(M.bpm);const r=el.querySelector('#mslider');if(r&&document.activeElement!==r)r.value=M.bpm}
   const NIV=['stil','gewoon','licht accent','sterk accent'];
   function teken(){cfg();const tr=M.trainer,si=M.stil;
     el.innerHTML=`<section class="card" id="mkaart">
-      <div class="mkop"><span class="mbpm" id="mbpm">${M.bpm}</span><span><span class="klein">tellen per minuut</span><br><b id="mnaam">${tempoNaam(M.bpm)}</b></span><span class="mgroot" id="mgroot"></span></div>
+      <div class="mkop"><input class="mbpm" id="mbpm" type="number" inputmode="numeric" min="20" max="300" value="${M.bpm}" aria-label="Tempo in tellen per minuut"><span><span class="klein">tellen per minuut (tik op het getal om te typen)</span><br><b id="mnaam">${tempoNaam(M.bpm)}</b></span><span class="mgroot" id="mgroot"></span></div>
       <div class="mtellen" role="group" aria-label="Tellen in de maat; tik om het accent te wisselen">${M.acc.map((a,i)=>`<button class="mtel n${a+1}" data-tel="${i}" aria-label="tel ${i+1}: ${NIV[a+1]}">${i+1}</button>`).join('')}</div>
       <p class="klein" style="text-align:center;margin:4px 0 10px">Tik op een tel om het accent te wisselen: sterk, licht, gewoon of stil.</p>
       <div class="rij"><button class="btn" data-d="-5">−5</button><button class="btn" data-d="-1">−1</button><button class="btn" data-d="1">+1</button><button class="btn" data-d="5">+5</button></div>
@@ -361,8 +362,9 @@ window.CelloMic=(()=>{
       mst:()=>M.stil.aan=v,mstspeel:()=>M.stil.speel=Math.max(1,v|0),mstrust:()=>M.stil.rust=Math.max(1,v|0),mtimer:()=>M.timer=v,
       mtel:()=>{M.tel=v;M.acc=standaardAcc(M.tel,M.noemer);teken();opnieuw()},mnoemer:()=>{M.noemer=v;M.acc=standaardAcc(M.tel,M.noemer);teken()}};
     if(t.id==='mslider')return zetBpm(v);
+    if(t.id==='mbpm'){if(e.type==='change'||(v>=20&&v<=300))zetBpm(v||M.bpm);if(e.type==='change')t.value=M.bpm;return}
     if(map[t.id]){map[t.id]();api.save()}}
-  function toets(e){if(!el||!el.isConnected||e.target.closest('input,select'))return;
+  function toets(e){if(e.target.id==='mbpm'&&e.key==='Enter'){e.target.blur();return}if(!el||!el.isConnected||e.target.closest('input,select'))return;
     if(e.key===' '){e.preventDefault();loopt?stop():begin()}
     else if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();zetBpm(M.bpm+(e.shiftKey?5:1))}
     else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();zetBpm(M.bpm-(e.shiftKey?5:1))}}
@@ -420,7 +422,7 @@ const OCT={2:'groot octaaf',3:'klein octaaf',4:'eengestreept octaaf',5:'tweegest
 const OPSLAG='cello'; // zelfde opslag als de eerdere app: instellingen en statistiek blijven bewaard
 const TABS=['benoemen','plek','spelen','greep','verkennen','toonladders','stemmen','metronoom']; // zichtbare tabbladen
 const A4S=[440,441,442];
-const DEF={a4:440,tol:25,octaaf:true,mic:false,per:{},laag2:true,laag1:true,hoog3:true,mode:'benoemen',posities:['p1'],snaren:['C','G','D','A'],voort:'geen',achteruit:true,vooruit:true,geluid:true,auto:true,beste:0,tl:{n:0,soort:'maj',okt:1,enh:false},tlm:'bekijk'};
+const DEF={wacht:5,a4:440,tol:25,octaaf:true,mic:false,per:{},laag2:true,laag1:true,hoog3:true,mode:'benoemen',posities:['p1'],snaren:['C','G','D','A'],voort:'geen',achteruit:true,vooruit:true,geluid:true,auto:true,beste:0,tl:{n:0,soort:'maj',okt:1,enh:false},tlm:'bekijk'};
 let S,ST;
 try{S={...DEF,...JSON.parse(localStorage.getItem(OPSLAG+'.inst')||'{}')}}catch(e){S={...DEF}}
 S.tl={...DEF.tl,...S.tl};if(!Array.isArray(S.posities)||!S.posities.length)S.posities=['p1'];
@@ -738,7 +740,7 @@ function spelGoed(c){clearTimeout(tm);fase='klaar';LIVE=null;
   if(!SP.fout&&!SP.hint)telScore(true,Q.key);
   const nm=naam(Q.sp.li,Q.sp.a),cc=Math.round(c);
   fb=`<b class="ok">${SP.fout||SP.hint?'Nu goed!':'Goed!'}</b> Het is <b>${nm}</b> (${OCT[Q.sp.o]}): ${vingerTekst(Q.c)}. Zuiverheid: ${Math.abs(cc)<=5?'precies goed':(cc>0?'+':'')+cc+' cent'}.`;
-  render();if(S.auto)tm=setTimeout(nieuweVraag,1800)}
+  render();if(S.auto)tm=setTimeout(nieuweVraag,(+S.wacht||5)*1000)}
 function spelOverslaan(){if(!SP.fout&&!SP.hint)telScore(false,Q.key);clearTimeout(tm);fase='klaar';LIVE=null;
   fb=`Overgeslagen. Het is <b>${naam(Q.sp.li,Q.sp.a)}</b> (${OCT[Q.sp.o]}): ${vingerTekst(Q.c)}.`;speel(Q.c.m);render()}
 async function micKnop(){
@@ -823,7 +825,7 @@ function bouwInstellingen(){
   $('grepen').innerHTML=`<legend>${I.grepTitel}</legend>`+Object.entries(I.grepUitleg).map(([id,t])=>`<label><input type="checkbox" data-g="${id}" ${S[id]!==false?'checked':''}>${t}</label>`).join('');
   for(const r of document.querySelectorAll('[name=voort]'))r.checked=r.value===S.voort;
   for(const id of['geluid','auto','octaaf'])$(id).checked=!!S[id];
-  $('tol').value=String(S.tol);
+  $('tol').value=String(S.tol);$('wacht').value=String(S.wacht);
   $('a4').innerHTML='<legend>Stemtoon (geldt voor geluid, microfoon en stemmen)</legend>'+A4S.map(f=>`<label><input type="radio" name="a4" value="${f}" ${S.a4===f?'checked':''}>A = ${f} Hz</label>`).join('');
   for(const b of document.querySelectorAll('#tabs button'))b.hidden=!TABS.includes(b.dataset.m);
   for(const b of document.querySelectorAll('#instr button'))b.setAttribute('aria-pressed',b.dataset.i===I.id);
@@ -845,6 +847,7 @@ $('inst').addEventListener('change',e=>{const t=e.target;
   else if(t.name==='voort')S.voort=t.value;
   else if(t.name==='a4'){S.a4=+t.value;kop();save();if(actief)actief.mount&&(actief.unmount(),actief=null);return render()}
   else if(t.id==='tol'){S.tol=+t.value;save();return render()}
+  else if(t.id==='wacht'){S.wacht=+t.value;save();return}
   else if(t.dataset.g)S[t.dataset.g]=t.checked;
   else S[t.id]=t.checked;
   save();sel=null;nieuweVraag()});
