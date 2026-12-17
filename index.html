@@ -25,7 +25,7 @@ nav{display:flex;gap:4px;overflow-x:auto}
 nav button{flex:none;border:0;background:transparent;color:var(--bink);font:600 15px 'Inter Tight',sans-serif;padding:12px 14px;border-radius:12px 12px 0 0;min-height:44px;opacity:.8;cursor:pointer}
 nav button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1}
 .wrap{display:grid;gap:16px;padding:16px max(4vw,14px);max-width:1100px;margin:0 auto}
-@media(min-width:820px){.wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+@media(min-width:1100px){.wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
 .card{background:var(--card);border-radius:18px;padding:14px}
 #staff{width:100%;height:auto;display:block;background:var(--paper);border-radius:12px;max-height:240px}
 #board{width:100%;max-width:380px;height:auto;display:block;margin:0 auto;touch-action:manipulation}
@@ -94,13 +94,41 @@ nav button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .vraag{letter-spacing:-.01em}
 .luister{background:var(--staff);border:1px solid var(--line)}
 .mtel.n3{background:var(--hoofd);color:var(--hoofdink);border-color:var(--hoofd)}.mtel.n2{border-color:var(--hoofd)}
+/* ---------- Knoppen duidelijker + verticaal menu (17-12) ---------- */
+:root{--knop:light-dark(#ecece6,#26262b);--knoprand:light-dark(#c9c9c1,#414148);--knophover:light-dark(#e2e2da,#303036)}
+.btn{background:var(--knop);border:1px solid var(--knoprand);box-shadow:0 1px 0 var(--knoprand)}
+.btn:hover{background:var(--knophover)}
+.btn.hoofd,.btn[aria-pressed=true]{box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.btn.hoofd:hover{filter:brightness(1.15)}
+.mtel{background:var(--knop);border-color:var(--knoprand)}
+.menu{padding:0 max(4vw,14px)}
+.menuknop{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 16px;border:1px solid var(--knoprand);border-radius:14px;background:var(--card);color:var(--ink);font:700 18px 'Inter Tight',sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.menuknop .pijl{margin-left:auto;transition:transform .15s}.menuknop[aria-expanded=true] .pijl{transform:rotate(180deg)}
+.hamb,.hamb::before,.hamb::after{display:block;width:18px;height:2px;background:currentColor;border-radius:2px;position:relative}.hamb::before,.hamb::after{content:"";position:absolute}.hamb::before{top:-6px}.hamb::after{top:6px}
+nav#tabs{display:none;flex-direction:column;gap:2px;border:0;margin-top:6px;background:var(--card);border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.12);overflow:visible}
+.menu.open nav#tabs{display:flex}
+nav#tabs button{text-align:left;border:0;border-left:4px solid transparent;border-radius:10px;padding:12px 14px;font-size:16px;color:var(--ink);min-height:48px}
+nav#tabs button:hover{background:var(--knop)!important}
+nav#tabs button[aria-pressed=true]{border-left-color:var(--acc);background:var(--knop)!important;font-weight:800}
+nav#tabs button[hidden]{display:none}
+@media(min-width:900px){
+  body{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto;align-content:start}
+  body>header{grid-column:1/-1}
+  body>*:not(header):not(.menu){grid-column:2}
+  .menu{grid-column:1;grid-row:2/span 20;padding:16px 0 16px max(2vw,14px)}
+  .menuknop{display:none}
+  nav#tabs{display:flex;position:sticky;top:16px;margin:0;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05)}
+  .top{padding-bottom:16px}}
 </style>
 </head>
 <body>
 <header class="top">
   <h1 id="titel">Noten leren voor cello en altviool<small id="sub"></small></h1>
   <div class="seg instr" id="instr" role="group" aria-label="Instrument"><button class="btn" data-i="cello">Cello</button><button class="btn" data-i="altviool">Altviool</button></div>
-  <nav id="tabs">
+</header>
+<aside class="menu" id="menu">
+  <button class="menuknop" id="menuknop" aria-expanded="false" aria-controls="tabs"><span class="hamb" aria-hidden="true"></span><span id="menunaam">Menu</span><span class="pijl" aria-hidden="true">▾</span></button>
+  <nav id="tabs" aria-label="Onderdelen">
     <!-- Welke tabbladen zichtbaar zijn staat in TABS (script). -->
     <button data-m="benoemen">Noten benoemen</button>
     <button data-m="plek" id="tabplek">Waar op de cello?</button>
@@ -111,7 +139,7 @@ nav button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--acc)}
     <button data-m="stemmen">Stemmen</button>
     <button data-m="metronoom">Metronoom</button>
   </nav>
-</header>
+</aside>
 <main class="wrap" id="oefen">
   <section class="card">
     <div id="tlkop"></div>
@@ -668,7 +696,7 @@ const scoreHTML=()=>`<span>Goed <b>${score.g}</b> van ${score.t}</span><span>Ree
 
 function render(){
   for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.m===S.mode);
-  {const b=document.querySelector('#tabs [aria-pressed=true]'),n=$('tabs');if(b&&n.scrollWidth>n.clientWidth)n.scrollTo({left:b.offsetLeft-(n.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}
+  {const b=document.querySelector('#tabs [aria-pressed=true]');$('menunaam').textContent=b?b.textContent:'Menu'}
   const m=S.mode,tl=m==='toonladders';
   if(!['spelen','stemmen'].includes(m)&&CelloMic.aan)CelloMic.stop();
   if(toonModule())return;
@@ -819,7 +847,10 @@ function zwak(){const r=Object.entries(ST).filter(([k,x])=>k.startsWith(I.id+'|'
   $('zwak').textContent=r.length?'Lastigste noten tot nu toe: '+r.map(([k,x])=>{const[,n,o]=k.split('|');return `${n} (${OCT[o]||o}) ${Math.round(100*x.g/x.n)}%`}).join(', ')+'. Deze komen vaker terug.':'De app onthoudt welke noten je lastig vindt en vraagt die vaker.'}
 
 /* ---------- Gebeurtenissen ---------- */
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;sel=null;save();nieuweVraag()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;menuOpen(false);S.mode=b.dataset.m;sel=null;save();nieuweVraag()});
+const menuOpen=aan=>{$('menu').classList.toggle('open',aan);$('menuknop').setAttribute('aria-expanded',aan)};
+$('menuknop').addEventListener('click',()=>menuOpen(!$('menu').classList.contains('open')));
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menuOpen(false)});
 $('board').addEventListener('click',e=>{const r=e.target.closest('[data-k]');if(r)tikPlek(r.dataset.s,+r.dataset.k)});
 $('posbalk').addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(!b)return;S.toonPos=b.dataset.tp;sel=null;save();render()});
 $('tlkop').addEventListener('click',e=>{const b=e.target.closest('[data-tlm]');if(!b)return;S.tlm=b.dataset.tlm;save();nieuweVraag()});
