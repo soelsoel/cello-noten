@@ -2,9 +2,15 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Noten leren voor cello en altviool</title>
 <meta name="claude:search" content="Oefenapp om noten te leren voor cello en altviool: noten lezen in bas- en altsleutel, benoemen en vinden op een getekende hals met vingerzetting en posities, toonladders met kwintencirkel. Speel de noot op je eigen instrument en de app controleert via de microfoon de toonhoogte. Met stemapparaat (A 440 tot 442 Hz) en een metronoom met maatsoorten, accenten, onderverdelingen en tempotrainer.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cello">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -127,6 +133,9 @@ nav#tabs button[hidden]{display:none}
 #inst summary{gap:10px}#inst summary::before{content:"⚙";font-size:18px}
 @media(min-width:900px){#inst{margin-top:12px}
   #inst[open]{position:fixed;z-index:40;left:50%;top:4vh;transform:translateX(-50%);width:min(760px,92vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:8px 20px 16px}}
+/* Veilige zones (notch, thuisbalk) als de app op het beginscherm staat */
+.top{padding-top:calc(22px + env(safe-area-inset-top));padding-left:max(4vw,14px,env(safe-area-inset-left));padding-right:max(4vw,14px,env(safe-area-inset-right))}
+body{padding-bottom:env(safe-area-inset-bottom)}
 </style>
 </head>
 <body>
@@ -939,6 +948,10 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,select')||act
   const li=LET.indexOf(e.key.toUpperCase());if(li>=0&&fase==='vraag'&&(S.mode==='benoemen'||S.mode==='greep')){const b=document.querySelector(`[data-li="${li}"]`);if(b)b.click()}});
 nieuweVraag();
 }
+</script>
+<script>
+// Installeerbare app (PWA): service worker voor offline gebruik. In een omgeving die dat niet toestaat gebeurt er niets.
+try{if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 </script>
 </body>
 </html>
