@@ -119,6 +119,14 @@ nav#tabs button[hidden]{display:none}
   .menuknop{display:none}
   nav#tabs{display:flex;position:sticky;top:16px;margin:0;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05)}
   .top{padding-bottom:16px}}
+.btn.letter{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.veegpop{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--knoprand);box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;pointer-events:none;font:700 18px 'Inter Tight',sans-serif}
+.veegpop span{padding:10px 16px;border-radius:10px;text-align:center;white-space:nowrap;color:var(--ink)}.veegpop .mid{opacity:.7}
+.veegpop span.aan{background:var(--acc);color:#fff;opacity:1}
+#inst{margin-top:10px;border:1px solid var(--knoprand)}
+#inst summary{gap:10px}#inst summary::before{content:"⚙";font-size:18px}
+@media(min-width:900px){#inst{margin-top:12px}
+  #inst[open]{position:fixed;z-index:40;left:50%;top:4vh;transform:translateX(-50%);width:min(760px,92vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:8px 20px 16px}}
 </style>
 </head>
 <body>
@@ -139,26 +147,6 @@ nav#tabs button[hidden]{display:none}
     <button data-m="stemmen">Stemmen</button>
     <button data-m="metronoom">Metronoom</button>
   </nav>
-</aside>
-<main class="wrap" id="oefen">
-  <section class="card">
-    <div id="tlkop"></div>
-    <svg id="cirkel" viewBox="0 0 300 300" role="img" aria-label="Kwintencirkel" hidden></svg>
-    <svg id="staff" viewBox="0 0 300 170" role="img" aria-label="Notenbalk met bassleutel"></svg>
-    <div id="vraag" class="vraag"></div>
-    <div id="antw"></div>
-    <div id="fb" class="fb" aria-live="polite"></div>
-    <div id="score" class="score"></div>
-  </section>
-  <section class="card">
-    <div id="posbalk"></div>
-    <svg id="board" viewBox="0 0 320 326" role="img" aria-label="Cellohals met de snaren C, G, D en A"></svg>
-    <p class="legend" id="legend"></p>
-    <p class="klein" id="greepinfo" style="text-align:center;margin:6px 0 0"></p>
-  </section>
-</main>
-<main class="wrap" id="paneel" hidden></main>
-<section class="onder">
   <details id="inst">
     <summary>Instellingen</summary>
     <fieldset id="posities"><legend>Posities (je kunt er meer kiezen)</legend></fieldset>
@@ -188,7 +176,25 @@ nav#tabs button[hidden]{display:none}
     <p id="zwak" class="klein"></p>
     <p><button class="btn" id="reset" style="flex:none;font-size:15px;padding:8px 14px">Statistiek wissen</button></p>
   </details>
-</section>
+</aside>
+<main class="wrap" id="oefen">
+  <section class="card">
+    <div id="tlkop"></div>
+    <svg id="cirkel" viewBox="0 0 300 300" role="img" aria-label="Kwintencirkel" hidden></svg>
+    <svg id="staff" viewBox="0 0 300 170" role="img" aria-label="Notenbalk met bassleutel"></svg>
+    <div id="vraag" class="vraag"></div>
+    <div id="antw"></div>
+    <div id="fb" class="fb" aria-live="polite"></div>
+    <div id="score" class="score"></div>
+  </section>
+  <section class="card">
+    <div id="posbalk"></div>
+    <svg id="board" viewBox="0 0 320 326" role="img" aria-label="Cellohals met de snaren C, G, D en A"></svg>
+    <p class="legend" id="legend"></p>
+    <p class="klein" id="greepinfo" style="text-align:center;margin:6px 0 0"></p>
+  </section>
+</main>
+<main class="wrap" id="paneel" hidden></main>
 <script>
 /* ---------- Module: microfoon + toonhoogteherkenning (YIN) ----------
    Los van de rest: CelloMic.start(audioContext) vraagt de microfoon, CelloMic.on(fn) geeft per frame
@@ -736,9 +742,8 @@ function render(){
       marks=basis(true,doel);
       marks.push({s:Q.c.s,k:Q.c.k,t:hoofdVinger(Q.c),cl:fase==='klaar'?cl:'sel',pop:fase==='klaar'})}
     if(fase==='vraag'&&(m==='benoemen'||m==='greep')){
-      const accs=[[-1,'♭'],[0,'♮'],[1,'♯']].filter(([a])=>a===0||toegestaan({a}));
-      if(accs.length>1)antw+=`<div class="rij" role="group" aria-label="Voorteken">${accs.map(([a,s])=>`<button class="btn acc" data-acc="${a}" aria-pressed="${acc===a}">${s}</button>`).join('')}</div>`;
-      antw+=`<div class="rij">${LET.map((_,li)=>`<button class="btn" data-li="${li}">${naam(li,acc)}</button>`).join('')}</div>`}
+      // (voortekenknoppen verwijderd 18-12: kruis/mol via vasthouden en schuiven)
+      antw+=`<div class="rij">${LET.map((_,li)=>`<button class="btn letter" data-li="${li}">${naam(li,acc)}</button>`).join('')}</div><p class="klein" style="margin:2px 2px 0">Tip: houd een letter vast en schuif omhoog voor ♯ of omlaag voor ♭.</p>`}
     if(fase==='vinger')antw=`<div class="rij">${[1,2,3,4].map(v=>`<button class="btn" data-v="${v}">${v}</button>`).join('')}</div>`;
     if(fase==='klaar')antw=`<div class="rij"><button class="btn" id="speel">♪ Speel</button><button class="btn hoofd" id="volgende">Volgende →</button></div>`}
   $('staff').innerHTML=staffSVG({noten:sp?[{sp,x:185,cl}]:[],vraag:vt});
@@ -850,7 +855,7 @@ function zwak(){const r=Object.entries(ST).filter(([k,x])=>k.startsWith(I.id+'|'
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;menuOpen(false);S.mode=b.dataset.m;sel=null;save();nieuweVraag()});
 const menuOpen=aan=>{$('menu').classList.toggle('open',aan);$('menuknop').setAttribute('aria-expanded',aan)};
 $('menuknop').addEventListener('click',()=>menuOpen(!$('menu').classList.contains('open')));
-document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menuOpen(false)});
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menuOpen(false);if(!e.target.closest('#inst')&&matchMedia('(min-width:900px)').matches)$('inst').open=false});
 $('board').addEventListener('click',e=>{const r=e.target.closest('[data-k]');if(r)tikPlek(r.dataset.s,+r.dataset.k)});
 $('posbalk').addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(!b)return;S.toonPos=b.dataset.tp;sel=null;save();render()});
 $('tlkop').addEventListener('click',e=>{const b=e.target.closest('[data-tlm]');if(!b)return;S.tlm=b.dataset.tlm;save();nieuweVraag()});
@@ -871,7 +876,7 @@ $('antw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   if(b.dataset.soort){S.tl.soort=b.dataset.soort;save();return render()}
   if(b.dataset.okt){S.tl.okt=+b.dataset.okt;save();return render()}
   if(b.dataset.acc!==undefined){acc=+b.dataset.acc;return render()}
-  if(b.dataset.li!==undefined){const li=+b.dataset.li,a=acc;
+  if(b.dataset.li!==undefined){if(veeg.weg){veeg.weg=false;return}const li=+b.dataset.li,a=acc;
     const ok=S.mode==='benoemen'?li===Q.sp.li&&a===Q.sp.a:spel(Q.c.m).some(s=>s.li===li&&s.a===a);
     return klaar(ok,`Jij koos ${naam(li,a)}.`)}
   if(b.dataset.v!==undefined){const v=+b.dataset.v;return klaar(Q.c.f.some(x=>x.v===v),`Goede plek, maar vinger ${v} klopt niet.`)}});
@@ -910,6 +915,24 @@ $('inst').addEventListener('change',e=>{const t=e.target;
   else if(t.dataset.g)S[t.dataset.g]=t.checked;
   else S[t.id]=t.checked;
   save();sel=null;nieuweVraag()});
+/* ---------- Letterknop vasthouden en schuiven: omhoog = kruis, omlaag = mol ---------- */
+const veeg={weg:false};
+function veegKies(li,a){if(fase!=='vraag'||!Q)return;
+  const ok=S.mode==='benoemen'?li===Q.sp.li&&a===Q.sp.a:spel(Q.c.m).some(s=>s.li===li&&s.a===a);
+  klaar(ok,`Jij koos ${naam(li,a)}.`)}
+$('antw').addEventListener('pointerdown',e=>{const b=e.target.closest('.letter');if(!b||e.button>0)return;
+  const li=+b.dataset.li,y0=e.clientY,r=b.getBoundingClientRect();let a=0,toon=false,pop=null;
+  const kies=dy=>dy<-22?1:dy>22?-1:acc;
+  const tekenPop=()=>{if(!pop){pop=document.createElement('div');pop.className='veegpop';document.body.append(pop)}
+    pop.style.left=(r.left+r.width/2+scrollX)+'px';pop.style.top=(r.top+r.height/2+scrollY)+'px';
+    pop.innerHTML=`<span class="${a===1?'aan':''}">♯ ${naam(li,1)}</span><span class="mid ${a!==1&&a!==-1?'aan':''}">${naam(li,acc)}</span><span class="${a===-1?'aan':''}">♭ ${naam(li,-1)}</span>`};
+  const t=setTimeout(()=>{toon=true;a=acc;tekenPop()},280);
+  try{b.setPointerCapture(e.pointerId)}catch(x){}
+  const beweeg=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>12&&!toon){toon=true;clearTimeout(t)}if(toon){a=kies(dy);tekenPop()}};
+  const los=ev=>{clearTimeout(t);b.removeEventListener('pointermove',beweeg);b.removeEventListener('pointerup',los);b.removeEventListener('pointercancel',los);if(pop)pop.remove();
+    if(toon&&ev.type==='pointerup'){veeg.weg=true;setTimeout(()=>veeg.weg=false,400);veegKies(li,kies(ev.clientY-y0))}};
+  b.addEventListener('pointermove',beweeg);b.addEventListener('pointerup',los);b.addEventListener('pointercancel',los)});
+$('antw').addEventListener('contextmenu',e=>{if(e.target.closest('.letter'))e.preventDefault()});
 $('reset').addEventListener('click',()=>{ST={};S.beste=0;score.g=score.t=score.r=0;save();render()});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,select')||actief)return;
   if(fase==='klaar'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return nieuweVraag()}
