@@ -31,7 +31,7 @@ nav{display:flex;gap:4px;overflow-x:auto}
 nav button{flex:none;border:0;background:transparent;color:var(--bink);font:600 15px 'Inter Tight',sans-serif;padding:12px 14px;border-radius:12px 12px 0 0;min-height:44px;opacity:.8;cursor:pointer}
 nav button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1}
 .wrap{display:grid;gap:16px;padding:16px max(4vw,14px);max-width:1100px;margin:0 auto}
-@media(min-width:1100px){.wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+@media(min-width:1100px),(min-width:740px) and (max-width:899px){.wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
 .card{background:var(--card);border-radius:18px;padding:14px}
 #staff{width:100%;height:auto;display:block;background:var(--paper);border-radius:12px;max-height:240px}
 #board{width:100%;max-width:380px;height:auto;display:block;margin:0 auto;touch-action:manipulation}
@@ -138,6 +138,22 @@ nav#tabs button[hidden]{display:none}
 body{padding-bottom:env(safe-area-inset-bottom)}
 .btn,.mtel,nav button{-webkit-tap-highlight-color:transparent}
 .btn:focus:not(:focus-visible){outline:none}
+/* Tablet (o.a. iPad Air 11"): alles op één scherm */
+@media(min-width:700px){
+  .top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:10px}
+  h1{margin:0;font-size:26px}h1 small{display:inline;margin:0 0 0 10px;font-size:14px}
+  .instr{margin:0 0 0 auto}
+  .wrap{gap:14px;padding-top:12px;padding-bottom:12px}
+  .card{padding:12px}
+  #staff{max-height:min(200px,24vh)}
+  .vraag{margin:8px 2px 6px}
+  #board{max-height:calc(100vh - 230px);width:auto;max-width:100%}
+  #cirkel{max-width:min(300px,36vh)}
+  #meter{max-width:min(320px,40vh)}.stemnoot{font-size:32px}
+  .snaartabel>div{padding:4px 8px}
+}
+@media(min-width:900px){.menu{padding-top:12px}}
+@media(min-width:700px){.tlrechts #board{max-height:calc(100vh - 250px - min(300px,36vh))}}
 </style>
 </head>
 <body>
@@ -763,6 +779,9 @@ function render(){
   {const g=gekozen(),hp=huidigPos();
    $('posbalk').innerHTML=tl||g.length<2?'':m==='verkennen'?`<div class="seg" role="group" aria-label="Toon positie">${g.map(p=>`<button class="btn" data-tp="${p.id}" aria-pressed="${p.id===hp}">${p.naam.replace(' positie','')}</button>`).join('')}</div>`:`<p class="vraag" style="text-align:center;margin:0 0 8px">${(POSITIONS.find(p=>p.id===hp)||{}).naam||''}</p>`}
   $('cirkel').toggleAttribute('hidden',!tl);if(!tl)$('tlkop').innerHTML='';
+  // Twee kolommen (tablet/groot scherm): de kwintencirkel naast de notenbalk, boven de hals.
+  {const twee=matchMedia('(min-width:1100px),(min-width:740px) and (max-width:899px)').matches,c=$('cirkel'),doel=twee?$('posbalk'):$('tlkop');
+   if(c.previousElementSibling!==doel)doel.after(c);document.body.classList.toggle('tlrechts',tl&&twee)}
   if(tl)return renderToonladders();
   $('legend').innerHTML=legendaStd();$('greepinfo').textContent='';
   let vraag='',antw='',marks=[],klik=false,sp=null,cl='',vt=false;
@@ -909,6 +928,7 @@ function zwak(){const r=Object.entries(ST).filter(([k,x])=>k.startsWith(I.id+'|'
 /* ---------- Gebeurtenissen ---------- */
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;menuOpen(false);S.mode=b.dataset.m;sel=null;save();nieuweVraag()});
 const menuOpen=aan=>{$('menu').classList.toggle('open',aan);$('menuknop').setAttribute('aria-expanded',aan)};
+addEventListener('resize',()=>{clearTimeout(window.__rs);window.__rs=setTimeout(render,150)});
 $('menuknop').addEventListener('click',()=>menuOpen(!$('menu').classList.contains('open')));
 document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menuOpen(false);if(!e.target.closest('#inst')&&matchMedia('(min-width:900px)').matches)$('inst').open=false});
 $('board').addEventListener('click',e=>{const r=e.target.closest('[data-k]');if(r)tikPlek(r.dataset.s,+r.dataset.k)});
