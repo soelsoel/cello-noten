@@ -703,7 +703,7 @@ const spoken=bezet=>{const r=[],MK=MAXK();for(const s of STRINGS){if(!S.snaren.i
 const basis=(nums,uit)=>{const cs=cellenPos(huidigPos());return[...spoken(cs),...cs.filter(c=>!uit||!uit(c)).map(c=>({s:c.s,k:c.k,t:nums?hoofdVinger(c):'',cl:c.ext?'x':'n'}))]};
 const legendaStd=()=>`<span class="dot" style="background:#f4ede6"></span>${I.id==='cello'?'normale greep':I.id==='altviool'?'basisgreep (C-majeur)':'basispatroon'}<span class="dot" style="background:var(--ext)"></span>${I.grepKort}`;
 
-function nieuweVraag(){clearTimeout(tm);fase='vraag';acc=0;tik=null;fb='';tqAntw=null;SP={fout:false,foutM:null,hint:false,kand:null,t0:0,goedT:0,stilTot:performance.now()+700};
+function nieuweVraag(){clearTimeout(tm);fase='vraag';acc=0;tik=null;fb='';tqAntw=null;LAATST=null;SP={fout:false,foutM:null,hint:false,kand:null,t0:0,goedT:0,stilTot:performance.now()+700};
   Q=S.mode==='verkennen'||S.mode==='toonladders'?null:kies();
   if(Q){const ps=Q.c.k===0?gekozen().map(p=>p.id):[...new Set(Q.c.f.map(x=>x.p))],pid=ps[Math.floor(Math.random()*ps.length)];
     Q={...Q,p:pid,c:cellenPos(pid).find(c=>c.s===Q.c.s&&c.k===Q.c.k)}}
@@ -797,7 +797,7 @@ function render(){
       // (voortekenknoppen verwijderd 18-12: kruis/mol via vasthouden en schuiven)
       antw+=`<div class="rij">${LET.map((_,li)=>`<button class="btn letter" data-li="${li}">${naam(li,acc)}</button>`).join('')}</div><p class="klein" style="margin:2px 2px 0">Tip: houd een letter vast en schuif omhoog voor ♯ of omlaag voor ♭.</p>`}
     if(fase==='vinger')antw=`<div class="rij">${[1,2,3,4].map(v=>`<button class="btn" data-v="${v}">${v}</button>`).join('')}</div>`;
-    if(fase==='klaar')antw=`<div class="rij"><button class="btn" id="speel">♪ Speel</button><button class="btn hoofd" id="volgende">Volgende →</button></div>`}
+    if(fase==='klaar'&&m!=='spelen')antw=`<div class="rij"><button class="btn" id="speel">♪ Speel</button><button class="btn hoofd" id="volgende">Volgende →</button></div>`}
   $('staff').innerHTML=staffSVG({noten:sp?[{sp,x:185,cl}]:[],vraag:vt});
   $('board').innerHTML=boardSVG(marks,klik);
   $('vraag').innerHTML=vraag;$('antw').innerHTML=antw;$('fb').innerHTML=m==='verkennen'?'':fb;
@@ -806,7 +806,7 @@ function render(){
   zwak()}
 
 /* ---------- Tabblad "Speel de noot": luisteren via de microfoon ---------- */
-let SP={},LIVE=null,micBezig=false;
+let SP={},LIVE=null,LAATST=null,micBezig=false;
 // Waar op de hals zit de noot die je nu speelt? (in de getoonde positie; liefst op dezelfde snaar als de vraag)
 function plekVan(m){const cs=cellenPos(huidigPos()).filter(c=>c.m===m);return cs.find(c=>c.s===Q.c.s)||cs[0]||null}
 function spelMarks(cl){const doel=c=>c.s===Q.c.s&&c.k===Q.c.k,toon=fase==='klaar'||SP.hint;
@@ -818,23 +818,26 @@ function spelMarks(cl){const doel=c=>c.s===Q.c.s&&c.k===Q.c.k,toon=fase==='klaar
 function spelAntw(){const aan=CelloMic.aan,tol=+S.tol;
   const meter=`<div class="luister"><div class="cmeter" aria-hidden="true"><div class="zone" style="left:${50-tol}%;width:${2*tol}%"></div><div class="mid"></div><div class="pin" id="pin" hidden></div></div>
     <p class="hoor" id="hoor" aria-live="polite"></p></div>`;
-  if(fase==='klaar')return `<div class="rij"><button class="btn" id="speel">♪ Speel</button><button class="btn hoofd" id="volgende">Volgende →</button></div>`;
+  if(fase==='klaar')return meter+`<div class="rij"><button class="btn" id="speel">♪ Speel</button><button class="btn hoofd" id="volgende">Volgende →</button></div>`;
   return meter+`<div class="rij"><button class="btn ${aan?'':'hoofd'}" id="mic">${aan?'<span class="micaan"></span>Microfoon uit':'Microfoon aanzetten'}</button></div>
     <div class="rij"><button class="btn" id="laathoren">♪ Laat horen</button><button class="btn" id="hint" ${SP.hint?'disabled style="opacity:.4"':''}>Toon greep</button><button class="btn" id="overslaan">Overslaan</button></div>`}
 function toonLive(){const h=$('hoor'),pin=$('pin');if(!h)return;
   if(!CelloMic.aan){h.innerHTML=fase==='klaar'?'':'Zet de microfoon aan en speel de noot. De app luistert of de toonhoogte klopt.';pin.hidden=true;return}
   if(ac&&ac.state!=='running'){h.innerHTML='Tik ergens op het scherm om het luisteren te starten.';pin.hidden=true;return}
-  if(!LIVE){h.innerHTML=fase==='klaar'?'':'Ik luister… speel de noot.';pin.hidden=true;return}
-  pin.hidden=false;pin.style.left=(50+Math.max(-50,Math.min(50,LIVE.c)))+'%';
-  const nm=namen(LIVE.m),sp=spel(LIVE.m)[0],c=Math.round(LIVE.c);
-  h.innerHTML=`Je speelt <b>${nm}</b> <span class="klein">${OCT[sp.o]||''} · ${c>0?'+':''}${c} cent</span>`}
+  // Geen toon meer? Dan blijft de laatst gehoorde toon staan (lichter) tot de volgende noot.
+  const L=LIVE&&LIVE.vast?LIVE:LIVE||LAATST;
+  if(!L){h.innerHTML=fase==='klaar'?'':'Ik luister… speel de noot.';pin.hidden=true;return}
+  const oud=L===LAATST&&L!==LIVE;
+  pin.hidden=false;pin.style.opacity=oud?.45:1;pin.style.left=(50+Math.max(-50,Math.min(50,L.c)))+'%';
+  const nm=namen(L.m),sp=spel(L.m)[0],c=Math.round(L.c);
+  h.innerHTML=`${oud?'Laatst gespeeld':'Je speelt'} <b>${nm}</b> <span class="klein">${OCT[sp.o]||''} · ${c>0?'+':''}${c} cent</span>`}
 function spelLuister(p){
   if(S.mode!=='spelen'||!Q)return;const nu=performance.now();
   if(!p||nu<SP.stilTot||nu<stilTot){if(LIVE&&(!p&&nu-LIVE.laatst>400||nu<stilTot)){LIVE=null;SP.kand=null;if(fase==='vraag')$('board').innerHTML=boardSVG(spelMarks(),false);toonLive()}return}
   const mf=midiVan(p.f),m=Math.round(mf),c=(mf-m)*100;
   if(m!==SP.kand){SP.kand=m;SP.t0=nu}
   const duur=nu-SP.t0,vast=duur>=150,oud=LIVE&&LIVE.vast&&LIVE.m;
-  LIVE={m,c:LIVE&&LIVE.m===m?LIVE.c*.6+c*.4:c,vast,laatst:nu};toonLive();
+  LIVE={m,c:LIVE&&LIVE.m===m?LIVE.c*.6+c*.4:c,vast,laatst:nu};if(vast)LAATST={m,c:LIVE.c};toonLive();
   if(fase!=='vraag')return;
   if(vast&&oud!==m)$('board').innerHTML=boardSVG(spelMarks(),false);
   if(!vast)return;
