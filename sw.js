@@ -2,7 +2,7 @@
    De pagina zelf: eerst online proberen (dan krijg je altijd de nieuwste versie), anders de opgeslagen kopie.
    Lettertypen en iconen: uit de opslag, en op de achtergrond bijwerken.
    Bij een wijziging aan dit bestand: VERSIE ophogen. */
-const VERSIE='cello-v1';
+const VERSIE='cello-v2';
 const BASIS=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon-32.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSIE).then(c=>c.addAll(BASIS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSIE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
