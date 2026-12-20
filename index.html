@@ -103,9 +103,9 @@ nav button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--acc)}
 /* ---------- Knoppen duidelijker + verticaal menu (17-12) ---------- */
 :root{--knop:light-dark(#ecece6,#26262b);--knoprand:light-dark(#c9c9c1,#414148);--knophover:light-dark(#e2e2da,#303036)}
 .btn{background:var(--knop);border:1px solid var(--knoprand);box-shadow:0 1px 0 var(--knoprand)}
-.btn:hover{background:var(--knophover)}
+@media(hover:hover){.btn:not([aria-pressed=true]):not(.hoofd):hover{background:var(--knophover)}}
 .btn.hoofd,.btn[aria-pressed=true]{box-shadow:0 2px 6px rgba(0,0,0,.18)}
-.btn.hoofd:hover{filter:brightness(1.15)}
+@media(hover:hover){.btn.hoofd:hover{filter:brightness(1.15)}}
 .mtel{background:var(--knop);border-color:var(--knoprand)}
 .menu{padding:0 max(4vw,14px)}
 .menuknop{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 16px;border:1px solid var(--knoprand);border-radius:14px;background:var(--card);color:var(--ink);font:700 18px 'Inter Tight',sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
@@ -114,7 +114,7 @@ nav button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--acc)}
 nav#tabs{display:none;flex-direction:column;gap:2px;border:0;margin-top:6px;background:var(--card);border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.12);overflow:visible}
 .menu.open nav#tabs{display:flex}
 nav#tabs button{text-align:left;border:0;border-left:4px solid transparent;border-radius:10px;padding:12px 14px;font-size:16px;color:var(--ink);min-height:48px}
-nav#tabs button:hover{background:var(--knop)!important}
+@media(hover:hover){nav#tabs button:hover{background:var(--knop)!important}}
 nav#tabs button[aria-pressed=true]{border-left-color:var(--acc);background:var(--knop)!important;font-weight:800}
 nav#tabs button[hidden]{display:none}
 @media(min-width:900px){
@@ -136,6 +136,8 @@ nav#tabs button[hidden]{display:none}
 /* Veilige zones (notch, thuisbalk) als de app op het beginscherm staat */
 .top{padding-top:calc(22px + env(safe-area-inset-top));padding-left:max(4vw,14px,env(safe-area-inset-left));padding-right:max(4vw,14px,env(safe-area-inset-right))}
 body{padding-bottom:env(safe-area-inset-bottom)}
+.btn,.mtel,nav button{-webkit-tap-highlight-color:transparent}
+.btn:focus:not(:focus-visible){outline:none}
 </style>
 </head>
 <body>
@@ -341,7 +343,7 @@ window.CelloMic=(()=>{
     return a}
   const tempoNaam=b=>NAMEN.find(([g])=>b<g)[1];
   const klem=b=>Math.max(20,Math.min(300,Math.round(b)));
-  function geluid(t,niveau){const ac=api.audio(),g=ac.createGain(),v=niveau<0?M.subvol:M.vol*(niveau===2?1:niveau===1?.8:.65);if(v<=0)return;
+  function geluid(t,niveau,ac=api.audio()){const g=ac.createGain(),v=niveau<0?M.subvol:M.vol*(niveau===2?1:niveau===1?.8:.65);if(v<=0)return;
     g.connect(ac.destination);const hoog=niveau===2?1.5:niveau===1?1.25:niveau<0?.85:1;
     if(M.klank==='klik'){const n=ac.createBufferSource(),b=ac.createBuffer(1,Math.floor(ac.sampleRate*.03),ac.sampleRate),d=b.getChannelData(0);
       for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**4;
@@ -364,9 +366,50 @@ window.CelloMic=(()=>{
           if(M.trainer.aan&&maat%M.trainer.maten===0&&M.bpm!==M.trainer.tot){M.bpm=M.bpm<M.trainer.tot?Math.min(M.trainer.tot,M.bpm+M.trainer.stap):Math.max(M.trainer.tot,M.bpm-M.trainer.stap);bijBpm()}}}}
     if(M.timer&&ac.currentTime-start>M.timer*60)stop()}
   async function slotAan(){try{slot=await navigator.wakeLock.request('screen')}catch(e){slot=null}}
-  function begin(){const ac=api.audio();cfg();loopt=true;tel=deel=maat=0;rij=[];volgende=ac.currentTime+.08;start=volgende;
-    clearInterval(plan);plan=setInterval(planner,25);planner();cancelAnimationFrame(raf);kijk();slotAan();knop();api.loopt(true)}
-  function stop(){loopt=false;clearInterval(plan);cancelAnimationFrame(raf);rij=[];try{slot&&slot.release()}catch(e){}slot=null;knop();api.loopt(false);toonTel(-1);api.save()}
+  /* Afspelen via een <audio>-element met een vooraf berekende lus: zo blijft de metronoom doorspelen als je
+     naar een andere app gaat (iPad/iPhone pauzeren Web Audio op de achtergrond, een audio-element niet).
+     Lukt dat niet, dan valt hij terug op de Web Audio-planner hieronder. */
+  const SR=22050;let el2=null,lus=null,modus='',sig='',lusTeller=0,vorigeP=0,trainerMaat=0,startPerf=0,timerT=0,wacht=0,bezig=false;
+  const handtekening=()=>JSON.stringify([M.bpm,M.tel,M.noemer,M.acc,M.sub,M.klank,M.vol,M.subvol,M.stil]);
+  function gebeurtenissen(){const B=M.stil.aan?M.stil.speel+M.stil.rust:1,ev=[];let t=0;
+    for(let m=0;m<B;m++)for(let tl=0;tl<M.tel;tl++)for(let d=0;d<delen();d++){const zwijg=M.stil.aan&&m>=M.stil.speel;ev.push({t,tel:tl,deel:d,maat:m,zwijg,niv:d===0?M.acc[tl]:-1,stil:M.acc[tl]===-1});t+=duur(d)}
+    // Herhaal de cyclus tot de lus minstens 6 seconden duurt (minder overgangen).
+    const D0=t,k=Math.max(1,Math.ceil(6/D0)),alle=[];for(let i=0;i<k;i++)for(const e of ev)alle.push({...e,t:e.t+i*D0,maat:e.maat+i*B});
+    return{ev:alle,D:D0*k,maten:B*k}}
+  function wav(buf){const d=buf.getChannelData(0),n=d.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+    for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+  async function maakLus(){const g=gebeurtenissen(),OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext,ctx=new OAC(1,Math.round(g.D*SR),SR);
+    for(const e of g.ev)if(!e.zwijg&&!e.stil)geluid(e.t,e.deel===0?e.niv:-1,ctx);
+    const buf=await ctx.startRendering();return{...g,url:wav(buf)}}
+  async function speelLus(){if(bezig)return;bezig=true;const h=handtekening();
+    try{const n=await maakLus();if(!loopt){URL.revokeObjectURL(n.url);return}
+      const oud=lus;lus=n;sig=h;lusTeller=0;vorigeP=0;el2.src=n.url;el2.loop=true;await el2.play();if(oud)URL.revokeObjectURL(oud.url);mediaInfo()}
+    finally{bezig=false}}
+  function mediaInfo(){try{if(!('mediaSession' in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:`Metronoom ${M.bpm} bpm`,artist:`${M.tel}/${M.noemer} · ${tempoNaam(M.bpm)}`,album:'Cello'});
+    navigator.mediaSession.playbackState=loopt?'playing':'paused';navigator.mediaSession.setActionHandler('play',()=>{if(!loopt)begin()});navigator.mediaSession.setActionHandler('pause',()=>{if(loopt)stop()});navigator.mediaSession.setActionHandler('stop',()=>{if(loopt)stop()})}catch(e){}}
+  function kijkLus(){raf=requestAnimationFrame(kijkLus);if(!lus||el2.paused&&!bezig)return;
+    if(!bezig&&handtekening()!==sig){speelLus();return}
+    const p=el2.currentTime%lus.D;if(p+.05<vorigeP)lusTeller++;vorigeP=p;
+    let e=null;for(const x of lus.ev){if(x.t>p)break;if(x.deel===0)e=x}
+    if(e)toonTel(e.tel,e.zwijg);
+    const maatNu=lusTeller*lus.maten+(e?e.maat:0);
+    if(M.trainer.aan&&M.bpm!==M.trainer.tot&&maatNu-trainerMaat>=M.trainer.maten){trainerMaat=maatNu;M.bpm=M.bpm<M.trainer.tot?Math.min(M.trainer.tot,M.bpm+M.trainer.stap):Math.max(M.trainer.tot,M.bpm-M.trainer.stap);bijBpm()}
+    if(el&&el.isConnected){const tijd=el.querySelector('#mtijd'),s=Math.floor((performance.now()-startPerf)/1000);if(tijd)tijd.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}${M.timer?` van ${M.timer}:00`:''} · maat ${maatNu+1}`}}
+  function begin(){cfg();loopt=true;startPerf=performance.now();trainerMaat=0;
+    const kan=(window.OfflineAudioContext||window.webkitOfflineAudioContext)&&window.Audio;
+    if(kan){try{if(navigator.audioSession&&!api.mic.aan)navigator.audioSession.type='playback'}catch(e){}
+      if(!el2){el2=new Audio();el2.setAttribute('playsinline','');el2.preload='auto'}
+      // Binnen de tik even afspelen: daarna mag het element ook later (na het berekenen) starten.
+      el2.src='data:audio/wav;base64,UklGRl4RAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YToRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';el2.play().catch(()=>{});
+      modus='el';speelLus().catch(()=>{if(loopt&&modus==='el'){modus='wa';beginWA()}});cancelAnimationFrame(raf);kijkLus()}
+    else{modus='wa';beginWA()}
+    clearTimeout(timerT);if(M.timer)timerT=setTimeout(()=>{if(loopt)stop()},M.timer*60000);
+    slotAan();knop();api.loopt(true);mediaInfo()}
+  function beginWA(){const ac=api.audio();tel=deel=maat=0;rij=[];volgende=ac.currentTime+.08;start=volgende;
+    clearInterval(plan);plan=setInterval(planner,25);planner();cancelAnimationFrame(raf);kijk()}
+  function stop(){loopt=false;clearInterval(plan);clearTimeout(timerT);cancelAnimationFrame(raf);rij=[];if(el2){el2.pause()}
+    try{slot&&slot.release()}catch(e){}slot=null;knop();api.loopt(false);toonTel(-1);mediaInfo();api.save()}
   function kijk(){raf=requestAnimationFrame(kijk);const ac=api.audio();let laatste=null;
     while(rij.length&&rij[0].t<=ac.currentTime)laatste=rij.shift();
     if(laatste&&laatste.deel===0)toonTel(laatste.tel,laatste.zwijg);
@@ -407,13 +450,13 @@ window.CelloMic=(()=>{
         <label><input type="number" id="mstspeel" min="1" max="32" value="${si.speel}"> maten tikken,</label>
         <label>dan <input type="number" id="mstrust" min="1" max="32" value="${si.rust}"> maten stil</label></fieldset>
       <fieldset><legend>Oefentimer</legend><label>stop na <select id="mtimer">${[0,1,2,5,10,15,20,30,45,60].map(n=>`<option value="${n}" ${M.timer===n?'selected':''}>${n?n+' minuten':'nooit'}</option>`).join('')}</select></label></fieldset>
-      <p class="klein">Spatiebalk = start/stop, pijltjes = tempo. Het scherm blijft aan zolang de metronoom loopt. De metronoom tikt door als je naar een ander tabblad gaat.</p>
+      <p class="klein">Spatiebalk = start/stop, pijltjes = tempo. Het scherm blijft aan zolang de metronoom loopt. De metronoom tikt door als je naar een ander tabblad of een andere app gaat.</p>
     </section>`;
     if(loopt)knop()}
   function zetBpm(b){M.bpm=klem(b);bijBpm();api.save()}
   function tap(){const nu=performance.now();if(taps.length&&nu-taps.at(-1)>2000)taps=[];taps.push(nu);if(taps.length>5)taps.shift();
     if(taps.length>1){const d=(taps.at(-1)-taps[0])/(taps.length-1);zetBpm(60000/d)}}
-  function opnieuw(){if(loopt){stop();begin()}}
+  function opnieuw(){if(loopt&&modus==='wa'){stop();begin()}}
   function klik(e){const b=e.target.closest('button');if(!b)return;
     if(b.id==='mstart')return loopt?stop():begin();
     if(b.id==='mtap')return tap();
@@ -660,7 +703,7 @@ const spoken=bezet=>{const r=[],MK=MAXK();for(const s of STRINGS){if(!S.snaren.i
 const basis=(nums,uit)=>{const cs=cellenPos(huidigPos());return[...spoken(cs),...cs.filter(c=>!uit||!uit(c)).map(c=>({s:c.s,k:c.k,t:nums?hoofdVinger(c):'',cl:c.ext?'x':'n'}))]};
 const legendaStd=()=>`<span class="dot" style="background:#f4ede6"></span>${I.id==='cello'?'normale greep':I.id==='altviool'?'basisgreep (C-majeur)':'basispatroon'}<span class="dot" style="background:var(--ext)"></span>${I.grepKort}`;
 
-function nieuweVraag(){clearTimeout(tm);fase='vraag';acc=0;tik=null;fb='';tqAntw=null;SP={fout:false,foutM:null,hint:false,kand:null,t0:0,goedT:0,stilTot:performance.now()+700};
+function nieuweVraag(){clearTimeout(tm);fase='vraag';acc=0;tik=null;fb='';tqAntw=null;LAATST=null;SP={fout:false,foutM:null,hint:false,kand:null,t0:0,goedT:0,stilTot:performance.now()+700};
   Q=S.mode==='verkennen'||S.mode==='toonladders'?null:kies();
   if(Q){const ps=Q.c.k===0?gekozen().map(p=>p.id):[...new Set(Q.c.f.map(x=>x.p))],pid=ps[Math.floor(Math.random()*ps.length)];
     Q={...Q,p:pid,c:cellenPos(pid).find(c=>c.s===Q.c.s&&c.k===Q.c.k)}}
@@ -754,7 +797,7 @@ function render(){
       // (voortekenknoppen verwijderd 18-12: kruis/mol via vasthouden en schuiven)
       antw+=`<div class="rij">${LET.map((_,li)=>`<button class="btn letter" data-li="${li}">${naam(li,acc)}</button>`).join('')}</div><p class="klein" style="margin:2px 2px 0">Tip: houd een letter vast en schuif omhoog voor ♯ of omlaag voor ♭.</p>`}
     if(fase==='vinger')antw=`<div class="rij">${[1,2,3,4].map(v=>`<button class="btn" data-v="${v}">${v}</button>`).join('')}</div>`;
-    if(fase==='klaar')antw=`<div class="rij"><button class="btn" id="speel">♪ Speel</button><button class="btn hoofd" id="volgende">Volgende →</button></div>`}
+    if(fase==='klaar'&&m!=='spelen')antw=`<div class="rij"><button class="btn" id="speel">♪ Speel</button><button class="btn hoofd" id="volgende">Volgende →</button></div>`}
   $('staff').innerHTML=staffSVG({noten:sp?[{sp,x:185,cl}]:[],vraag:vt});
   $('board').innerHTML=boardSVG(marks,klik);
   $('vraag').innerHTML=vraag;$('antw').innerHTML=antw;$('fb').innerHTML=m==='verkennen'?'':fb;
@@ -763,7 +806,7 @@ function render(){
   zwak()}
 
 /* ---------- Tabblad "Speel de noot": luisteren via de microfoon ---------- */
-let SP={},LIVE=null,micBezig=false;
+let SP={},LIVE=null,LAATST=null,micBezig=false;
 // Waar op de hals zit de noot die je nu speelt? (in de getoonde positie; liefst op dezelfde snaar als de vraag)
 function plekVan(m){const cs=cellenPos(huidigPos()).filter(c=>c.m===m);return cs.find(c=>c.s===Q.c.s)||cs[0]||null}
 function spelMarks(cl){const doel=c=>c.s===Q.c.s&&c.k===Q.c.k,toon=fase==='klaar'||SP.hint;
@@ -775,23 +818,26 @@ function spelMarks(cl){const doel=c=>c.s===Q.c.s&&c.k===Q.c.k,toon=fase==='klaar
 function spelAntw(){const aan=CelloMic.aan,tol=+S.tol;
   const meter=`<div class="luister"><div class="cmeter" aria-hidden="true"><div class="zone" style="left:${50-tol}%;width:${2*tol}%"></div><div class="mid"></div><div class="pin" id="pin" hidden></div></div>
     <p class="hoor" id="hoor" aria-live="polite"></p></div>`;
-  if(fase==='klaar')return `<div class="rij"><button class="btn" id="speel">♪ Speel</button><button class="btn hoofd" id="volgende">Volgende →</button></div>`;
+  if(fase==='klaar')return meter+`<div class="rij"><button class="btn" id="speel">♪ Speel</button><button class="btn hoofd" id="volgende">Volgende →</button></div>`;
   return meter+`<div class="rij"><button class="btn ${aan?'':'hoofd'}" id="mic">${aan?'<span class="micaan"></span>Microfoon uit':'Microfoon aanzetten'}</button></div>
     <div class="rij"><button class="btn" id="laathoren">♪ Laat horen</button><button class="btn" id="hint" ${SP.hint?'disabled style="opacity:.4"':''}>Toon greep</button><button class="btn" id="overslaan">Overslaan</button></div>`}
 function toonLive(){const h=$('hoor'),pin=$('pin');if(!h)return;
   if(!CelloMic.aan){h.innerHTML=fase==='klaar'?'':'Zet de microfoon aan en speel de noot. De app luistert of de toonhoogte klopt.';pin.hidden=true;return}
   if(ac&&ac.state!=='running'){h.innerHTML='Tik ergens op het scherm om het luisteren te starten.';pin.hidden=true;return}
-  if(!LIVE){h.innerHTML=fase==='klaar'?'':'Ik luister… speel de noot.';pin.hidden=true;return}
-  pin.hidden=false;pin.style.left=(50+Math.max(-50,Math.min(50,LIVE.c)))+'%';
-  const nm=namen(LIVE.m),sp=spel(LIVE.m)[0],c=Math.round(LIVE.c);
-  h.innerHTML=`Je speelt <b>${nm}</b> <span class="klein">${OCT[sp.o]||''} · ${c>0?'+':''}${c} cent</span>`}
+  // Geen toon meer? Dan blijft de laatst gehoorde toon staan (lichter) tot de volgende noot.
+  const L=LIVE&&LIVE.vast?LIVE:LIVE||LAATST;
+  if(!L){h.innerHTML=fase==='klaar'?'':'Ik luister… speel de noot.';pin.hidden=true;return}
+  const oud=L===LAATST&&L!==LIVE;
+  pin.hidden=false;pin.style.opacity=oud?.45:1;pin.style.left=(50+Math.max(-50,Math.min(50,L.c)))+'%';
+  const nm=namen(L.m),sp=spel(L.m)[0],c=Math.round(L.c);
+  h.innerHTML=`${oud?'Laatst gespeeld':'Je speelt'} <b>${nm}</b> <span class="klein">${OCT[sp.o]||''} · ${c>0?'+':''}${c} cent</span>`}
 function spelLuister(p){
   if(S.mode!=='spelen'||!Q)return;const nu=performance.now();
   if(!p||nu<SP.stilTot||nu<stilTot){if(LIVE&&(!p&&nu-LIVE.laatst>400||nu<stilTot)){LIVE=null;SP.kand=null;if(fase==='vraag')$('board').innerHTML=boardSVG(spelMarks(),false);toonLive()}return}
   const mf=midiVan(p.f),m=Math.round(mf),c=(mf-m)*100;
   if(m!==SP.kand){SP.kand=m;SP.t0=nu}
   const duur=nu-SP.t0,vast=duur>=150,oud=LIVE&&LIVE.vast&&LIVE.m;
-  LIVE={m,c:LIVE&&LIVE.m===m?LIVE.c*.6+c*.4:c,vast,laatst:nu};toonLive();
+  LIVE={m,c:LIVE&&LIVE.m===m?LIVE.c*.6+c*.4:c,vast,laatst:nu};if(vast)LAATST={m,c:LIVE.c};toonLive();
   if(fase!=='vraag')return;
   if(vast&&oud!==m)$('board').innerHTML=boardSVG(spelMarks(),false);
   if(!vast)return;
